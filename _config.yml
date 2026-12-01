@@ -1,0 +1,15 @@
+# GitHub Pages is configured to publish from the root of main.
+include:
+  - index.html
+  - index.txt
+  - 404.html
+  - icon.svg
+  - _next
+  - _not-found
+  - _not-found.html
+  - _not-found.txt
+  - __next.__PAGE__.txt
+  - __next._full.txt
+  - __next._tree.txt
+exclude:
+  - '*'

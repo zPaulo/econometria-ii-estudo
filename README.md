@@ -18,6 +18,8 @@ As notas e observações por aula estão em [AVALIACAO_DAS_AULAS.md](AVALIACAO_D
 
 ## GitHub Pages
 
-Selecione **GitHub Actions** em **Settings → Pages → Source** para publicar a exportação estática. O workflow testa e publica a cada alteração na `main` e também pode ser iniciado manualmente na aba **Actions**.
+O GitHub Pages publica o build estático versionado na raiz da `main`. O arquivo `_config.yml` permite apenas os arquivos do site. Depois de alterar o caderno, gere a exportação e atualize os arquivos do build na raiz antes de enviar o commit.
+
+Para publicar diretamente de `out/`, selecione **GitHub Actions** em **Settings → Pages → Source** e execute o workflow **Publicar no GitHub Pages**.
 
 Execute `npm run build:pages` para gerar a versão pública em `out/`. A biblioteca de referência e seus arquivos ficam disponíveis no projeto local. O site público inclui as aulas e o simulado, com o progresso salvo no navegador de cada visitante.
