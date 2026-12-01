@@ -1,11 +1,12 @@
 import { blocks, lessons, titles } from './curriculum';
 import type { Lesson } from './curriculum';
 
-export function HomePlan({ completed, next, ready, notice }: {
+export function HomePlan({ completed, next, ready, notice, showReferenceMaterials }: {
   completed: string[];
   next: Lesson;
   ready: boolean;
   notice: string;
+  showReferenceMaterials: boolean;
 }) {
   const progress = Math.round(completed.length / lessons.length * 100);
   const resume = completed.length ? 'Continuar estudando' : 'Começar a estudar';
@@ -24,7 +25,7 @@ export function HomePlan({ completed, next, ready, notice }: {
         </a>
         <nav aria-label="Navegação principal">
           <button onClick={showSchedule}>Meu plano</button>
-          <a href="#materiais">Materiais</a>
+          {showReferenceMaterials && <a href="#materiais">Materiais</a>}
           <a href="#simulado-3va">Simulado da 3ª VA</a>
         </nav>
       </div>
@@ -32,7 +33,7 @@ export function HomePlan({ completed, next, ready, notice }: {
     <div className="plan-app econ-home">
       <header className="plan-header">
         <div className="plan-header-inner">
-          <div className="plan-topline"><span>UFRPE <i>·</i> Ciências Econômicas</span><a href="#materiais">Materiais da disciplina</a></div>
+          <div className="plan-topline"><span>UFRPE <i>·</i> Ciências Econômicas</span>{showReferenceMaterials && <a href="#materiais">Materiais da disciplina</a>}</div>
           <div className="plan-hero-grid">
             <div>
               <span className="plan-eyebrow">Preparação para a 3ª VA</span>
@@ -77,10 +78,10 @@ export function HomePlan({ completed, next, ready, notice }: {
           </div>
           <a className="plan-read-link" href={lessonLink}>Abrir aula</a>
         </section>
-        <section className="plan-library">
+        {showReferenceMaterials && <section className="plan-library">
           <div><h2>Materiais da disciplina</h2><p>Slides, roteiros e provas para consultar durante o estudo.</p></div>
           <a className="plan-primary" href="#materiais">Consultar materiais</a>
-        </section>
+        </section>}
         <section className="plan-agenda" aria-labelledby="home-schedule">
           <div className="plan-section-head"><div><h2 id="home-schedule" tabIndex={-1}>Plano de 14 horas</h2><p>Sete blocos de duas horas para rever conceitos, interpretar exemplos e praticar.</p></div></div>
           <div className="plan-days">{blocks.map((block, index) => {

@@ -15,3 +15,9 @@ O progresso, os exercícios e o cartão da prova ficam salvos no navegador. Os m
 Execute `npm test` e `npm run build`. As fontes das aulas ficam em `data/fontes-aulas` e são integradas por `python integrar_aulas.py`. A seleção de treino fica em `app/curriculum.ts`. A prova e suas resoluções ficam em `app/exam-questions.ts`.
 
 As notas e observações por aula estão em [AVALIACAO_DAS_AULAS.md](AVALIACAO_DAS_AULAS.md).
+
+## GitHub Pages
+
+Selecione **GitHub Actions** em **Settings → Pages → Source** para publicar a exportação estática. O workflow testa e publica a cada alteração na `main` e também pode ser iniciado manualmente na aba **Actions**.
+
+Execute `npm run build:pages` para gerar a versão pública em `out/`. A biblioteca de referência e seus arquivos ficam disponíveis no projeto local. O site público inclui as aulas e o simulado, com o progresso salvo no navegador de cada visitante.

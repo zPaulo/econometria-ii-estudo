@@ -15,11 +15,15 @@ export type FormulaNote = {
 
 type TheorySection = Lesson['secoes'][number];
 
+export function isReferenceSection(title: string) {
+  return /^(fontes|material|materiais)\b/i.test(title);
+}
+
 function noteKind(title: string) {
   if (/^(exemplo resolvido|exemplo com|exemplo da)/i.test(title)) return 'worked';
   if (/^(pegadinhas|armadilha)/i.test(title)) return 'caution';
   if (/^(prática|estrutura para|como montar)/i.test(title)) return 'practice';
-  if (/^(fontes|material|materiais)/i.test(title)) return 'sources';
+  if (isReferenceSection(title)) return 'sources';
   return 'standard';
 }
 

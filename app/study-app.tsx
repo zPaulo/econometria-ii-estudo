@@ -7,7 +7,7 @@ import type { Lesson, Question } from './curriculum';
 import { Figure, WorkedExample } from './study-figures';
 import { HomePlan } from './home-plan';
 import { StudyText } from './study-math';
-import { TheoryChapter } from './theory-notes';
+import { isReferenceSection, TheoryChapter } from './theory-notes';
 import { ConceptReview } from './concept-review';
 
 type Attempt = { order: number[][]; answers: Record<number, number>; submitted: boolean };
@@ -26,6 +26,7 @@ const format = (value: number) => value.toFixed(2).replace('.', ',');
 const examVersion = 4;
 const pointsPerCorrect = 0.5;
 const maxScore = examQuestions.length * pointsPerCorrect;
+const showReferenceMaterials = process.env.NEXT_PUBLIC_SHOW_REFERENCE_MATERIALS === 'true';
 
 function readProgress(raw: unknown): Progress {
   if (!raw || typeof raw !== 'object') throw new Error('Backup inválido');
@@ -182,6 +183,9 @@ function LessonPage({ lesson, progress, complete, save, openLesson }: {
   const practice = practiceFor(lesson.id);
   const items = practice.filter(question => !isCalculationPractice(question));
   const optional = practice.filter(isCalculationPractice);
+  const theorySections = showReferenceMaterials
+    ? lesson.secoes
+    : lesson.secoes.filter(section => !isReferenceSection(section.titulo));
   const corrected = items.filter(q => progress.practice[q.id]?.checked).length;
   const correct = items.filter(q => progress.practice[q.id]?.checked && progress.practice[q.id]?.choice === q.correta).length;
   return <div className="lesson-layout">
@@ -229,11 +233,11 @@ function LessonPage({ lesson, progress, complete, save, openLesson }: {
             <div className="technical-content theory-body">
               <WorkedExample id={lesson.id} />
               <nav className="theory-index" aria-label="Índice da teoria">
-                <ol>{lesson.secoes.map((section, i) => <li key={i}><button className="text-action" onClick={() => jumpTo('theory-' + i)}>{section.titulo}</button></li>)}</ol>
+                <ol>{theorySections.map((section, i) => <li key={i}><button className="text-action" onClick={() => jumpTo('theory-' + i)}>{section.titulo}</button></li>)}</ol>
               </nav>
-              {lesson.secoes.map((section, i) =>
+              {theorySections.map((section, i) =>
                 <TheoryChapter key={section.titulo} lessonId={lesson.id} section={section} index={i} />)}
-              {lesson.id === 'sarima' && <details className="real-exam"><summary>Ver correlogramas na prova antiga</summary>
+              {showReferenceMaterials && lesson.id === 'sarima' && <details className="real-exam"><summary>Ver correlogramas na prova antiga</summary>
                 <p>Compare as barras em 12, 24 e 36 e procure evidência sazonal antes de fixar as ordens do modelo.</p>
                 <img src="/materiais/3va-correlogramas.jpg" alt="Trecho da 3ª VA com série mensal de exportações, FAC e FACP" />
               </details>}
@@ -331,18 +335,18 @@ export default function StudyApp() {
   let content: ReactNode;
   if (exam) content = <Exam attempt={progress.exam} ready={ready} start={start} update={update} submit={submit} openLesson={openLesson} />;
   else if (lesson) content = <LessonPage key={lesson.id} lesson={lesson} progress={progress} complete={toggle} save={save} openLesson={openLesson} />;
-  else if (route === 'materiais') content = <section className="directory">
+  else if (showReferenceMaterials && route === 'materiais') content = <section className="directory">
     <h1>Materiais da disciplina</h1><p>Slides, roteiros e avaliações para consultar junto das aulas.</p>
     <div className="resources">{resources.map(([label, path]) => <a key={path} href={'/materiais/' + encodeURIComponent(path)} target="_blank" rel="noreferrer">{label}<span>{path.split('.').at(-1)?.toUpperCase()}</span></a>)}</div>
   </section>;
-  else return <HomePlan completed={progress.completed} next={next} ready={ready} notice={notice} />;
+  else return <HomePlan completed={progress.completed} next={next} ready={ready} notice={notice} showReferenceMaterials={showReferenceMaterials} />;
 
   return <div className={exam ? 'study-app exam-mode' : 'study-app'}>
     <header className="site-top"><div className="site-top-inner">
       <a className="brand" href="#">Econometria <span>II</span></a>
       <nav aria-label="Navegação principal">
         <a href="#" aria-current={!route || lesson ? 'page' : undefined}>Trilha</a>
-        <a href="#materiais" aria-current={route === 'materiais' ? 'page' : undefined}>Materiais</a>
+        {showReferenceMaterials && <a href="#materiais" aria-current={route === 'materiais' ? 'page' : undefined}>Materiais</a>}
         <a href="#simulado-3va" className="exam-link" aria-current={exam ? 'page' : undefined}>Simulado da 3ª VA</a>
       </nav>
     </div></header>
