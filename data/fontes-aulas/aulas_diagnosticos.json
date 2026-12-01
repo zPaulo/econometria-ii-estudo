@@ -1,0 +1,303 @@
+[
+  {
+    "id": "diagnosticos-parametros",
+    "titulo": "Diagnósticos I — significância, estabilidade e escolha de modelo",
+    "tempo": 35,
+    "revisao": {
+      "ideia": "Depois de estimar um modelo, avalie separadamente a precisão dos coeficientes, a estabilidade da relação ao longo do tempo, a estrutura que sobrou nos resíduos e a qualidade da previsão fora da amostra.",
+      "conceitos": [
+        {
+          "titulo": "Significância e importância econômica",
+          "texto": "Um teste individual avalia se o coeficiente é distinguível de zero. O sinal indica a direção estimada, enquanto a magnitude na escala da variável ajuda a avaliar a importância econômica. Para comparar dois períodos, formule uma hipótese direta de igualdade entre os coeficientes. Um intervalo bilateral de 95% todo abaixo de zero fornece evidência de um coeficiente negativo a 5%."
+        },
+        {
+          "titulo": "Estabilidade ao longo da amostra",
+          "texto": "Para uma data de quebra estabelecida antes do teste, a razão de verossimilhança compara coeficientes comuns com coeficientes próprios para cada período. O CUSUM dos resíduos recursivos acompanha a estabilidade ao longo da amostra. O cruzamento da banda é evidência de instabilidade sob as condições do teste."
+        },
+        {
+          "titulo": "Ajuste, parcimônia e objetivo",
+          "texto": "AIC, AICc e BIC equilibram ajuste e complexidade com penalidades diferentes. Compare valores do mesmo critério em modelos ajustados a dados e verossimilhanças comparáveis. Na escolha voltada à previsão, use também o desempenho no horizonte de interesse e o padrão dos resíduos."
+        }
+      ],
+      "caso": {
+        "pergunta": "Um modelo de demanda de energia tem menor AIC e todos os coeficientes significativos. O CUSUM cruza a banda perto de uma mudança tarifária. Um modelo que permite mudanças nesse período tem menor erro em previsões posteriores de três meses. Qual resultado deve orientar a escolha para planejar o próximo trimestre?",
+        "resposta": "O menor erro no horizonte de três meses favorece o modelo que permite mudanças, desde que a comparação use as mesmas datas e a informação que estaria disponível em cada origem de previsão. O CUSUM dá motivo para investigar a estabilidade perto da mudança, e a significância individual descreve a precisão dos coeficientes na especificação ajustada. A coincidência das datas motiva a investigação econômica da quebra."
+      },
+      "alerta": "Um coeficiente pode ser significativo em ambos os períodos e ter magnitudes diferentes. Para sustentar uma mudança, use um teste direto de igualdade ou outra evidência de estabilidade adequada à forma como a data foi escolhida."
+    },
+    "secoes": [
+      {
+        "titulo": "O lugar do diagnóstico no ciclo Box–Jenkins",
+        "texto": "Depois de identificar a transformação e as ordens candidatas e estimar os modelos, avalie quatro perguntas. Os coeficientes relevantes são distinguíveis de zero? A relação permaneceu estável ao longo da amostra? O modelo deixou estrutura nos resíduos? Ele prevê bem dados que ficaram de fora do ajuste? Cada pergunta exige evidência própria. A estabilidade dos parâmetros, por exemplo, trata de igualdade entre períodos, enquanto a significância individual trata do valor de um coeficiente."
+      },
+      {
+        "titulo": "Significância individual e cálculo da 3ª VA",
+        "texto": "Para um coeficiente θ, teste H₀: θ = 0 contra H₁: θ ≠ 0. A estatística é z = θ̂ / EP(θ̂), em que EP é o erro-padrão estimado. Sob a aproximação normal de grande amostra, a 5% em duas caudas, rejeite H₀ se |z| > 1,96. Um p-valor abaixo de 0,05 leva à mesma decisão. Em uma aplicação que use a distribuição t, adote os graus de liberdade e o ponto crítico da aplicação.\n\nNa 3ª VA antiga, φ̂ = −0,4655 e EP = 0,05 produzem z = −9,31. Como |−9,31| > 1,96, há evidência de que o coeficiente é diferente de zero. O sinal indica a direção estimada; a magnitude da estatística determina a decisão bilateral. Um coeficiente estatisticamente significativo pode ainda ter impacto econômico pequeno ou mudar após uma ruptura."
+      },
+      {
+        "titulo": "Estabilidade e razão de verossimilhança",
+        "texto": "Com uma possível data de quebra fixada previamente, compare um modelo restrito, que impõe os mesmos coeficientes nos regimes, a um modelo irrestrito, que permite diferenças. H₀ estabelece igualdade entre os coeficientes correspondentes. A razão de verossimilhança usa LR = 2(ℓU − ℓR), com ℓU e ℓR sendo as log-verossimilhanças maximizadas. Em condições regulares, LR tem distribuição aproximadamente χ² com graus de liberdade iguais ao número de restrições independentes. Use especificações aninhadas, verossimilhanças comparáveis e a mesma base de observações.\n\nExemplo. ℓR = −206 e ℓU = −202 implicam LR = 8. Com duas restrições, o crítico de 5% é aproximadamente 5,99. A estatística cai na cauda superior e rejeitamos a igualdade. Em um caso gaussiano com variância comum e a mesma amostra, a expressão pode ser escrita T ln(SQR_R / SQR_U), em que SQR é a soma de quadrados dos resíduos. O CUSUM complementa a inspeção quando se acompanha a estabilidade ao longo do tempo. Se o traçado dos resíduos recursivos cruzar a banda válida de 5%, há evidência contra a estabilidade sob as condições do teste."
+      },
+      {
+        "titulo": "Critérios de informação e parcimônia",
+        "texto": "Para verossimilhanças comparáveis, use AIC = −2ℓ + 2k e BIC = −2ℓ + k ln(n). ℓ é a log-verossimilhança maximizada, n é o número de observações e k conta os parâmetros estimados segundo a convenção usada. Uma forma usual de AICc é AIC + 2k(k + 1)/(n − k − 1), com k contando todos os parâmetros, inclusive a variância quando estimada. Em amostras curtas, a correção pode alterar a escolha. O menor valor do critério escolhido favorece o modelo correspondente. Verifique se as séries, a amostra e o método de cálculo permitem comparar os valores.\n\nExemplo. Para n = 20, o modelo A tem AIC 102 e k = 2, logo AICc ≈ 102,71. O B tem AIC 100 e k = 5, logo AICc ≈ 104,29. O AIC favorece B, enquanto o AICc favorece A. Se modelos já passaram pelos diagnósticos e têm desempenho preditivo indistinguível para a decisão, a parcimônia favorece o que usa menos parâmetros. O R² ajustado e os critérios de informação respondem a comparações de ajuste com penalização e não substituem o exame dos resíduos e a avaliação temporal.\n\nDa fórmula, adicionar um parâmetro com ganho de log-verossimilhança Δℓ muda AIC em 2 − 2Δℓ e BIC em ln(n) − 2Δℓ. Se n = 100 e Δℓ = 1,4, o AIC cai 0,8 e o BIC sobe cerca de 1,81. Um termo sem evidência individual pode motivar a estimação de um candidato reduzido. Compare o ajuste e refaça os diagnósticos antes de decidir."
+      },
+      {
+        "titulo": "Como montar a resposta na prova",
+        "texto": "Identifique se a pergunta é sobre significância, estabilidade ou escolha de modelo. Para um teste, formule a hipótese nula e use a evidência fornecida para interpretar a decisão no contexto. Em um teste bilateral de significância, valores suficientemente distantes de zero em qualquer direção contam contra a hipótese nula. Em uma comparação entre períodos, procure evidência direta de igualdade ou mudança. Se a data de quebra foi escolhida após examinar os dados, a referência para uma data fixada previamente pode deixar de valer."
+      },
+      {
+        "titulo": "Nível de significância e escolha quando os critérios divergem",
+        "texto": "O nível α é o limite escolhido antes de ver o resultado para a probabilidade de rejeitar a hipótese nula quando ela é verdadeira, sob as condições do teste. Um resultado perto do limite merece que se informem a estatística e o p-valor, sem mudar α para obter a decisão desejada. Para modelos comparáveis, BIC acrescenta ln(n) por parâmetro e AIC acrescenta 2. Como ln(8) ≈ 2,079, a partir de oito observações BIC penaliza mais. É possível que um modelo tenha o menor AIC e outro, o menor BIC. Declare qual critério se aplica ao objetivo e examine os resíduos e a previsão."
+      },
+      {
+        "titulo": "Fontes no projeto",
+        "texto": "Diagnosticos_2026.pptx, tópicos Critérios de Informação e Testes para os Parâmetros. PE_Diag_2026.pdf, roteiro de diagnóstico no R. 2v.a.jpeg, questão 4. 3 v.a.jpeg, itens de significância, parcimônia e estabilidade."
+      }
+    ]
+  },
+  {
+    "id": "diagnosticos-residuos",
+    "titulo": "Diagnósticos II — correlogramas, portmanteau e normalidade",
+    "tempo": 35,
+    "revisao": {
+      "ideia": "O diagnóstico residual ajuda a decidir se o modelo deixou informação aproveitável para a previsão da média, se a dispersão dos erros varia e se a distribuição adotada descreve bem caudas e assimetria.",
+      "conceitos": [
+        {
+          "titulo": "Padrão por defasagem",
+          "texto": "Use o gráfico temporal para localizar eventos e o correlograma para reconhecer defasagens recorrentes. Em dados mensais, picos em múltiplos de doze sugerem estrutura sazonal remanescente. Um pico isolado entre muitas defasagens merece ser lido junto ao teste conjunto."
+        },
+        {
+          "titulo": "Autocorrelação em conjunto",
+          "texto": "Box–Pierce e Ljung–Box avaliam a mesma hipótese de autocorrelações nulas até a defasagem escolhida. Se a hipótese for rejeitada, recorra ao correlograma para investigar onde está o padrão e propor ajustes no modelo da média."
+        },
+        {
+          "titulo": "Dispersão e distribuição",
+          "texto": "Autocorrelação dos resíduos ao quadrado pode sinalizar agrupamentos de erros grandes. Jarque–Bera examina assimetria e curtose, enquanto o gráfico Q–Q ajuda a localizar desvios de normalidade, sobretudo nas caudas. Esses diagnósticos ajudam a avaliar os intervalos preditivos."
+        }
+      ],
+      "caso": {
+        "pergunta": "Nos resíduos de um modelo mensal, o Ljung–Box com seis defasagens aponta evidência insuficiente de autocorrelação. Com 24 defasagens, o teste rejeita a hipótese de autocorrelações nulas. A FAC tem picos em 12 e 24, e o Jarque–Bera rejeita normalidade. Que revisão os resultados sustentam?",
+        "resposta": "Os picos e a rejeição até 24 justificam investigar um componente sazonal na média e refazer o diagnóstico após o ajuste. O teste até seis meses só cobre defasagens curtas. A rejeição no Jarque–Bera aponta para assimetria ou curtose incompatíveis com a referência usada. Depois de revisar a média, examine novamente a distribuição e confira a cobertura dos intervalos fora da amostra."
+      },
+      "alerta": "A ausência de rejeição no Ljung–Box se limita às defasagens testadas. Para avaliar viés, mudanças de variância ou normalidade, procure evidência específica de cada propriedade."
+    },
+    "secoes": [
+      {
+        "titulo": "O que um bom resíduo deixa para trás",
+        "texto": "O resíduo eₜ é o valor observado menos o valor ajustado ou a previsão de um passo dentro da amostra, conforme o estimador. Um modelo adequado para a média condicional deixa resíduos com média próxima de zero e sem padrão preditivo relevante. Ruído branco fraco tem média zero, variância constante e autocovariância zero entre datas distintas. Erros i.i.d. gaussianos impõem adicionalmente independência e normalidade. Uma FAC próxima de zero é evidência sobre associação linear por defasagem. Variância condicional variável e dependência não linear podem aparecer mesmo quando a FAC dos próprios resíduos é pequena."
+      },
+      {
+        "titulo": "Como ler a FAC e a FACP dos resíduos",
+        "texto": "Comece pelo gráfico ao longo do tempo para localizar saltos, agrupamentos de grandes resíduos e efeitos de calendário. Em seguida, examine FAC e FACP dos resíduos. Em condições simples, uma banda individual de referência é aproximadamente ±1,96/√n. Um ponto isolado ligeiramente além da banda pode surgir porque muitas defasagens foram examinadas. Um conjunto de picos recorrentes em 12, 24 e 36 em dados mensais merece investigação sazonal. Os gráficos e um teste conjunto se complementam.\n\nSe os resíduos parecem descorrelacionados, mas os quadrados eₜ² mostram autocorrelação, há evidência de persistência na magnitude dos erros. Examine a variância condicional e a construção dos intervalos preditivos. Um histograma ou gráfico Q–Q examina outra propriedade, a forma da distribuição marginal.\n\nSe os únicos grandes resíduos se concentram em abril e maio de um ano, investigue um erro de registro ou evento localizado. Uma intervenção para as datas afetadas pode ser mais adequada que dummies que cobririam abril e maio de todos os anos. Se o modelo deixou autocorrelação em defasagens regulares, use o padrão residual para propor outros candidatos, ajuste novamente e repita o diagnóstico."
+      },
+      {
+        "titulo": "Box–Pierce e Ljung–Box, com conta",
+        "texto": "Para n resíduos, rₖ é a autocorrelação amostral na defasagem k, e K é a maior defasagem testada. Ambos testam H₀: ρ₁ = ⋯ = ρK = 0 contra a alternativa de que pelo menos uma é diferente de zero. Box–Pierce usa Q = n ∑[rₖ²], para k de 1 a K. Ljung–Box usa Q̃ = n(n + 2) ∑[rₖ²/(n − k)]. A segunda fórmula ajusta os pesos em amostra finita. Para resíduos de ARMA(p,q), a aproximação usual usa χ²(K − p − q) quando esse número é positivo. Para outras especificações, confira a convenção do software e do exercício. A foto da prova imprime uma notação com d. Para resíduos de ARMA, o ajuste usual desconta as ordens AR e MA estimadas, p e q.\n\nExemplo. Com n = 50, r₁ = 0,20, r₂ = 0,10 e K = 2, Q = 50(0,04 + 0,01) = 2,50. Q̃ = 50 × 52 × (0,04/49 + 0,01/48) ≈ 2,66. Esses valores são a estatística, não o p-valor. Se o valor ultrapassar o crítico de cauda superior, ou o p-valor for menor que α, rejeite a hipótese conjunta. Para avaliar viés médio, calcule a média dos erros na avaliação e examine seu sinal. Os testes portmanteau usam autocorrelações para avaliar dependência, outra propriedade."
+      },
+      {
+        "titulo": "Jarque–Bera, Shapiro–Wilk e distribuição",
+        "texto": "O Jarque–Bera confronta a assimetria S e a curtose C observadas com os valores gaussianos 0 e 3. A fórmula usual com curtose bruta é JB = n[S² + (C − 3)²/4]/6. A referência assintótica sob a nula de normalidade é χ²(2) em condições adequadas. Para n = 120, S = 0,50 e C = 3,60, JB = 120(0,25 + 0,09)/6 = 6,80. Como 6,80 > 5,99, rejeita-se a 5%. Se o software já informa excesso de curtose, use esse valor diretamente no lugar de C − 3.\n\nO Shapiro–Wilk também testa normalidade e usa o padrão das observações ordenadas. A decisão vem do p-valor. Resultados de normalidade e de autocorrelação podem divergir. Por exemplo, Ljung–Box com p = 0,42 e Jarque–Bera com p = 0,008, a 5%, dão ausência de rejeição de autocorrelações nulas nas defasagens examinadas e rejeição de normalidade. Isso orienta a revisão dos intervalos sem atribuir ao modelo de média um problema que o teste não detectou.\n\nAssimetria zero e curtose 3 também podem ocorrer numa distribuição discreta. Por exemplo, atribua probabilidade 1/6 a cada um dos valores ±√3 e probabilidade 2/3 a zero. A média e o terceiro momento são zero por simetria, a variância é 2 × 3/6 = 1 e o quarto momento é 2 × 9/6 = 3. O Jarque–Bera se baseia nesses momentos, logo um resultado compatível com a hipótese nula pode deixar passar outras diferenças em relação à distribuição normal."
+      },
+      {
+        "titulo": "Estrutura para duas respostas formais",
+        "texto": "Quando a pergunta pedir diagnósticos de duas propriedades, associe cada teste à hipótese que ele examina. Por exemplo, Ljung–Box avalia autocorrelação conjunta e Jarque–Bera avalia normalidade pela assimetria e pela curtose. Explique o que a decisão permite concluir na série em análise e qual aspecto do modelo merece revisão. Box–Pierce e Ljung–Box usam estatísticas diferentes para a mesma hipótese conjunta. A expressão “não rejeito” indica que a evidência observada foi insuficiente para rejeitar a hipótese."
+      },
+      {
+        "titulo": "O ajuste do Ljung–Box e os graus de liberdade",
+        "texto": "Na defasagem k, a autocorrelação usa n − k pares de datas. Box–Pierce dá multiplicador n a cada rₖ². Ljung–Box usa n(n + 2)/(n − k), o que aumenta o peso em amostra finita e procura aproximar melhor a distribuição nula de referência. A distribuição qui-quadrado permanece uma aproximação para resíduos ajustados. Se houver 24 lags e o modelo ARIMA(1,1,0) descontar um parâmetro AR, a saída usa 23 graus de liberdade. Se K = p + q num ARMA, o ajuste daria zero grau de liberdade. Use uma ordem K maior para a aproximação usual."
+      },
+      {
+        "titulo": "Fontes no projeto",
+        "texto": "Diagnosticos_2026.pptx, Correlogramas, Portmanteau, Ljung–Box e Normalidade. PE_Diag_2026.pdf, exemplos de resíduos e testes no R. 2v.a.jpeg, questões 5 e 7. 3 v.a.jpeg, item sobre FAC e FACP residuais."
+      }
+    ]
+  },
+  {
+    "id": "previsao-avaliacao",
+    "titulo": "Previsão — cálculo, teste ex post e U de Theil",
+    "tempo": 45,
+    "revisao": {
+      "ideia": "Avalie uma previsão nas condições em que seria usada. Preserve a informação disponível na data de origem e compare modelos nas mesmas datas, na mesma escala e no horizonte relevante para a decisão.",
+      "conceitos": [
+        {
+          "titulo": "Origem e horizonte da decisão",
+          "texto": "Se a decisão é tomada três meses antes, avalie previsões feitas com três meses de antecedência. Reserve o fim da série ou simule origens sucessivas, incorporando cada realização somente após sua divulgação."
+        },
+        {
+          "titulo": "Erro absoluto, referência e teste ex post",
+          "texto": "O MAE é a média dos erros absolutos, e o RMSE dá mais peso a erros grandes. Um U₂ abaixo de um favorece o candidato diante da referência ingênua na métrica usada. O teste ex post avalia se o total de erros quadráticos é excessivo em relação à escala de erro esperada, sob a referência adotada."
+        },
+        {
+          "titulo": "Ponto e intervalo preditivo",
+          "texto": "Compare a precisão pontual pelo tipo de perda relevante e avalie à parte a cobertura e a largura dos intervalos. Uma transformação pode mudar o que a previsão em nível representa. Por exemplo, sob normalidade na escala logarítmica, exponenciar a média dos logs dá a mediana da previsão em nível."
+        }
+      ],
+      "caso": {
+        "pergunta": "Um varejista fecha compras com três meses de antecedência. O ARIMA supera a referência ingênua em U₂ de um mês, mas em três meses a referência sazonal tem menor MAE. A cobertura dos intervalos do ARIMA fica abaixo do nível nominal para o horizonte de três meses. Que decisão a avaliação sustenta?",
+        "resposta": "Se o tamanho absoluto dos erros guia a compra, a referência sazonal é preferível entre os candidatos na avaliação de três meses, desde que a comparação seja feita nas mesmas datas. O U₂ resume outro horizonte. A baixa cobertura aponta para revisar os intervalos do ARIMA caso sejam usados para decidir estoques de segurança."
+      },
+      "alerta": "Use somente dados e versões disponíveis na origem. Informações que chegaram depois podem tornar otimistas tanto as métricas pontuais quanto a avaliação dos intervalos."
+    },
+    "secoes": [
+      {
+        "titulo": "Origem, horizonte e escala",
+        "texto": "A previsão ŷ(T+h|T) é feita com a informação disponível até T para uma observação h períodos à frente. Em um AR(1) estacionário centrado na média μ, ŷ(T+h|T) = μ + φʰ(yT − μ), se as inovações futuras têm média condicional zero. Choques futuros têm expectativa zero. Resíduos passados observados ou estimados entram nos termos MA enquanto o horizonte ainda os alcança. Se o ajuste é feito em diferenças, reconstrua o nível somando as diferenças previstas ao último nível observado. Por exemplo, de yT = 120 e diferenças previstas +4 e −1, resulta ŷ(T+2|T) = 123.\n\nPara log natural de uma variável positiva, exponenciar os limites do intervalo transforma seus quantis. Se log(Y) tem distribuição preditiva normal com média μ e variância v, exp(μ) é a mediana em nível e exp(μ + v/2) é a média. Indique a escala e qual previsão está comunicando."
+      },
+      {
+        "titulo": "Amostra de teste e métricas",
+        "texto": "Para reproduzir uma previsão real, ajuste usando o passado e reserve as últimas observações. Fixe as datas e os horizontes de comparação. Para compras feitas três meses antes, compare erros de horizonte três. Em avaliação com origens sucessivas, a data seguinte entra na estimação só depois de observada. Use versões e datas de divulgação que estavam disponíveis na época. Se um preditor futuro é desconhecido, use um cenário ou uma previsão que estaria disponível naquele momento.\n\nDefina eₜ = yₜ − ŷₜ. O erro médio mede a direção do desvio. Valor negativo indica que o modelo previu acima do realizado em média. MAE = média de |eₜ| e RMSE = √média de eₜ², na unidade da série. Erros grandes pesam mais no RMSE. MAPE usa divisão pelo observado e pode ser indefinido quando este é zero ou instável perto de zero. Para dados sazonais, compare também com uma referência ingênua sazonal, que repete o observado da mesma estação anterior."
+      },
+      {
+        "titulo": "U de Theil comparado à previsão ingênua",
+        "texto": "Na versão relativa U₂ ensinada nesse contexto, compare a raiz da soma dos quadrados dos erros relativos do candidato à mesma quantidade da previsão ingênua de um passo, ŷ(t+1|t) = yₜ. Assim, U₂ = √{∑[(yₜ₊₁ − ŷ(t+1|t))/yₜ]² / ∑[(yₜ₊₁ − yₜ)/yₜ]²}. Some ambos sobre o mesmo conjunto de origens e mantenha yₜ diferente de zero. U₂ < 1 favorece o candidato, U₂ = 1 indica empate pelo critério, U₂ > 1 favorece a referência. Se a referência acerta todas as observações, sua soma de quadrados é zero e a razão fica indefinida como métrica finita.\n\nExemplo. Se a soma de quadrados relativos é 0,0125 para o ARIMA e 0,05 para o ingênuo, U₂ = √(0,0125/0,05) = 0,50. Nessa escala, o erro quadrático relativo em raiz do ARIMA equivale à metade do erro da referência."
+      },
+      {
+        "titulo": "Teste ex post da questão 9 da 2ª VA",
+        "texto": "O procedimento didático retira m observações finais, estima usando a amostra anterior e prevê os valores omitidos ex post. Compare X = ∑eᵢ² / s² a um ponto crítico de cauda superior de χ²(m), adotando a referência do exercício. Para H₀, a soma dos erros é compatível com a escala de erro esperada pelo modelo. Para H₁, acumulou-se erro excessivo. Na foto, m = 5, ∑eᵢ² = 8.100 e s = 108. Use a variância s² = 11.664. Assim X ≈ 0,694. O quantil correto de 95% para χ²(5) é 11,07. A foto imprime 7,8, mas a decisão permanece a mesma com os dois valores. No desenho da distribuição, marque 0,694 à esquerda de 11,07 e sombreie a cauda direita de 5% a partir do ponto crítico. A estatística fica fora da região de rejeição.\n\nA referência χ² vale exatamente para a soma de quadrados de erros gaussianos independentes já padronizados pelos seus desvios verdadeiros. Com variância estimada e erros de vários horizontes correlacionados ou com variâncias diferentes, a referência simplificada pode ser apenas ilustrativa. A não rejeição naquele recorte não garante vantagem sobre a previsão ingênua. Para uma aplicação real, compare modelos em várias origens e examine também os erros e intervalos por horizonte."
+      },
+      {
+        "titulo": "Intervalos preditivos e erros frequentes",
+        "texto": "Examine cobertura e largura em dados fora da amostra. Uma previsão com bom erro pontual pode ter intervalos estreitos demais para o uso pretendido. Com erros gaussianos aproximadamente centrados, um intervalo simples de 95% é ŷ ± 1,96 × DP(eₕ), em que DP(eₕ) é o desvio-padrão do erro no horizonte h. Se a previsão for 80 e o desvio for 5, resulta [70,2; 89,8].\n\nAo interpretar a avaliação, declare o horizonte e a escala. U₂ resume o desempenho relativo diante de uma previsão ingênua. O teste ex post compara os erros à escala esperada. Ljung–Box investiga autocorrelação residual. Cada resultado sustenta uma conclusão diferente sobre o modelo."
+      },
+      {
+        "titulo": "Prática complementar — previsão recursiva e incerteza",
+        "texto": "Para prever um AR(2), use observações até T e substitua os valores futuros nas defasagens pelas respectivas previsões. Se yₜ = 0,5yₜ₋₁ + 0,2yₜ₋₂ + εₜ, yT = 10 e yT₋₁ = 8, a previsão de um passo vale 6,6 e a de dois passos vale 0,5 × 6,6 + 0,2 × 10 = 5,3. Num MA(q), elimine as inovações posteriores a T da previsão pontual, mas retenha as estimadas até T. Num MA(1) com média 20, coeficiente +0,6 e último resíduo −5, isso dá 17 em T+1 e 20 a partir de T+2.\n\nEm um passeio aleatório com deriva c, a previsão é yT + hc, e o erro é a soma de h inovações futuras. Se elas são independentes de variância σ², a variância da previsão vale hσ² e o desvio-padrão vale √h × σ. Por exemplo, com h = 4, σ = 2 e previsão 50, o intervalo gaussiano central de 95% é aproximadamente [42,16; 57,84]. Já no AR(1) estacionário, a previsão pontual converge para μ, e a variância do erro de previsão é σ² × ∑(φ²ʲ) para j de 0 a h−1, limitada a σ²/(1−φ²)."
+      },
+      {
+        "titulo": "Prática complementar — agregação, combinação e perda",
+        "texto": "Para agregar previsões mensais em um total trimestre, some as previsões e faça o mesmo com os erros. A variância do erro total é a soma das variâncias individuais mais duas vezes a soma das covariâncias entre pares. Três erros com variâncias 4 e cada covariância igual a 1 produzem 12 + 2 × 3 = 18. Se erros de previsão em origens vizinhas compartilham parte do horizonte, a sobreposição pode correlacionar os erros e as perdas. Uma comparação inferencial de perdas deve acomodar essa dependência.\n\nCombinar modelos por pesos que somam um também combina linearmente os respectivos erros. Se a média do erro observado menos previsto é +4 no modelo A e −2 em B, o erro médio da mistura é 4w − 2(1−w). Assim, w = 1/3 em A zera a média naquele período. O erro absoluto esperado é minimizado pela mediana da distribuição preditiva, enquanto a média minimiza o erro quadrático esperado. A escolha da previsão pontual pode mudar quando a distribuição é assimétrica."
+      },
+      {
+        "titulo": "Conferir a escala da previsão e o erro usado na comparação",
+        "texto": "Quando a previsão reconstrói uma série dessazonalizada, some o efeito da estação no caso aditivo e multiplique pelo índice sazonal no caso multiplicativo. Por exemplo, 200 × 1,15 = 230 para uma previsão dessazonalizada de 200 e um fator 1,15. Para comparar cobertura de um intervalo com o nominal, divida o número de realizações contidas pelo número total avaliado. Uma cobertura de 57 em 100 equivale a 57%, abaixo de 90%, ainda que o MAE pontual seja baixo. Na fórmula de U₂, o numerador usa o erro do candidato yₜ₊₁ − ŷ(t+1|t). Trocar yₜ₊₁ por yₜ nessa diferença mede a mudança prevista em relação ao passado, uma quantidade diferente."
+      },
+      {
+        "titulo": "Fontes no projeto",
+        "texto": "Diagnosticos_2026.pptx, Habilidade de Previsão e U de Theil. PE_Diag_2026.pdf, roteiro de previsão. 2v.a (2).jpeg, questão 9. 3 v.a.jpeg, item de U de Theil. BJR_2026.pdf, previsões em modelos lineares."
+      }
+    ]
+  },
+  {
+    "id": "cointegracao",
+    "titulo": "Cointegração — equilíbrio de longo prazo e correção de erros",
+    "tempo": 35,
+    "revisao": {
+      "ideia": "Séries que precisam ser diferenciadas para se tornar estacionárias podem compartilhar uma relação de longo prazo. A cointegração aparece quando uma combinação de seus níveis forma um desvio estacionário.",
+      "conceitos": [
+        {
+          "titulo": "Equilíbrio e desvio estacionário",
+          "texto": "Uma combinação de séries I(1) é cointegrante se cancela as tendências estocásticas e deixa um desvio I(0). O desvio pode ser grande em certas datas e ainda flutuar em torno de um equilíbrio estável sob a especificação escolhida."
+        },
+        {
+          "titulo": "Escolha do procedimento",
+          "texto": "Para duas séries I(1), Engle–Granger testa a presença de raiz unitária no resíduo da relação em níveis com valores críticos próprios. Em um sistema multivariado, Johansen ajuda a avaliar quantas relações de equilíbrio independentes os dados sustentam."
+        },
+        {
+          "titulo": "Equilíbrio e quem se ajusta",
+          "texto": "No VECM, os coeficientes da relação em níveis descrevem o equilíbrio. O coeficiente de ajuste de cada equação indica como sua variável responde a um desvio anterior, dadas as demais condições do modelo. Leia o sinal junto à forma como o desvio foi definido."
+        }
+      ],
+      "caso": {
+        "pergunta": "Dois preços regionais são I(1). Pelo teste residual com valores críticos apropriados, há evidência de que o desvio entre o preço da região A e seu equilíbrio com o preço da região B é estacionário. O termo de ajuste é negativo e significativo na equação de A e impreciso na de B. Qual modelo preserva essa evidência e o que esperar quando A está acima do equilíbrio?",
+        "resposta": "Um VECM combina a dinâmica de curto prazo com a relação de longo prazo. Quando A está acima do equilíbrio, o termo de correção contribui para reduzir A no período seguinte, mantendo fixos os demais termos da sua equação. A estimativa na equação de B deixa sua contribuição ao ajuste incerta."
+      },
+      "alerta": "R² alto em uma regressão em níveis pode refletir tendências persistentes. A evidência de cointegração vem de um diagnóstico apropriado de estacionariedade da combinação ou do posto do sistema."
+    },
+    "secoes": [
+      {
+        "titulo": "O que quer dizer I(1) e por que testar em conjunto",
+        "texto": "Uma série I(1) precisa de uma primeira diferença para atingir estacionariedade sob a especificação adotada. Duas séries I(1) podem parecer relacionadas simplesmente por terem trajetórias persistentes, inclusive com R² alto. A pergunta da cointegração é diferente. Existe um vetor de coeficientes β diferente de zero tal que β′Zₜ, com termos determinísticos apropriados quando pertinentes, seja I(0)? Então o desvio de longo prazo permanece estacionário. A combinação pode variar e ter variância positiva. É o vetor de coeficientes que deve ser diferente de zero."
+      },
+      {
+        "titulo": "Exemplo com tendência compartilhada",
+        "texto": "Suponha que Sₜ seja um passeio aleatório, Xₜ = Sₜ + uₜ e Yₜ = 5 + 2Sₜ + vₜ, com u e v conjuntamente estacionários. A combinação Yₜ − 5 − 2Xₜ cancela a tendência 2Sₜ e produz vₜ − 2uₜ, que é I(0). Na ordem (Y, X), o vetor (1, −2) é uma normalização. Multiplicar o vetor e o intercepto por uma constante não nula descreve o mesmo equilíbrio. Y e X continuam I(1), enquanto o desvio entre seus níveis permanece estacionário."
+      },
+      {
+        "titulo": "Engle–Granger passo a passo",
+        "texto": "Primeiro, investigue a ordem de integração das séries, a presença de constante ou tendência e possíveis quebras. Para duas séries I(1), estime uma relação em níveis escolhendo uma normalização, por exemplo Yₜ = a + bXₜ + uₜ. Guarde os resíduos ûₜ. Depois, teste se o resíduo tem raiz unitária. H₀ é ausência de cointegração nessa especificação, correspondente a resíduo não estacionário. H₁ é cointegração, com resíduo estacionário. Os valores críticos são específicos para resíduos estimados e dependem da especificação. O crítico de Dickey–Fuller para uma série observada diretamente é inadequado para esse segundo passo.\n\nExemplo. Com a estatística residual −3,72 e o crítico apropriado de 5% igual a −3,34, rejeite H₀ porque −3,72 é mais negativo. Há evidência de cointegração nessa relação. A inversão da regressão pode mudar os resíduos e a decisão em amostras pequenas. Registre a normalização e os termos determinísticos usados.\n\nNo teste do traço de Johansen, a sequência usual testa primeiro r = 0, depois r ≤ 1, e continua até a primeira hipótese que não é rejeitada. Exemplo. Com três séries I(1), rejeitar r = 0 e obter a primeira não rejeição em r ≤ 1 seleciona r = 1 e indica duas tendências estocásticas comuns sob o modelo escolhido."
+      },
+      {
+        "titulo": "Correção de erro e interpretação econômica",
+        "texto": "Defina uₜ₋₁ = Yₜ₋₁ − a − bXₜ₋₁. Um modelo simples é ΔYₜ = c + αuₜ₋₁ + γΔXₜ + εₜ. O coeficiente b põe X na relação de longo prazo, γ descreve a associação de curto prazo da diferença usada na equação e α mede o quanto Y responde ao desequilíbrio defasado. Se o desvio foi definido como Y acima do equilíbrio, um coeficiente de ajuste negativo em Y reduz o desvio quando os demais termos ficam fixos.\n\nExemplo. Com α = −0,30, γ = 0,50, c = 0, uₜ₋₁ = 6 e ΔXₜ = 2, a previsão condicional de ΔYₜ é −0,30 × 6 + 0,50 × 2 = −0,80, assumindo inovação futura centrada. No exemplo, Y ajusta para baixo apesar da contribuição positiva da variação de X. Se inverter o sinal da definição do resíduo, inverta também o coeficiente de ajuste para preservar o produto."
+      },
+      {
+        "titulo": "VAR em diferenças ou VECM?",
+        "texto": "Se as séries são estacionárias em nível, um VAR em níveis é uma opção. Se são I(1) e não há evidência de cointegração na especificação considerada, um VAR em primeiras diferenças pode descrever a dinâmica de curto prazo. Se são I(1) e cointegradas, um VECM incorpora diferenças defasadas e termos de equilíbrio em nível. Sua matriz de longo prazo pode ser escrita Π = αβ′, com as relações de equilíbrio em β e as respostas em α. Em um sistema de n variáveis I(1) sob as condições usuais, o posto r de Π é o número de relações independentes, e n − r é o número de tendências estocásticas comuns. Um teste de Johansen é uma forma de investigar esse posto em um sistema multivariado.\n\nErros comuns são confundir correlação alta com cointegração, exigir que o desvio seja sempre zero ou diferenciar tudo e perder a informação de longo prazo quando há cointegração."
+      },
+      {
+        "titulo": "Prática complementar — normalização e velocidade de ajuste",
+        "texto": "Só é possível fixar em +1 por reescala um coeficiente originalmente diferente de zero. No vetor (−2, 1, 0), multiplique por −1/2 para normalizar na primeira variável, ou deixe como está para normalizar na segunda. Quando se usa o desvio reescalado 3u, o coeficiente de ajuste que preserva o efeito é α/3.\n\nSe u = Y − 2X, sua mudança satisfaz Δu = ΔY − 2ΔX. Com ΔY = −0,20u anterior e ΔX = +0,10u anterior, Δu = −0,40u anterior e resta 60% do desvio no período seguinte. Se em outro modelo Δu = −1,25u anterior, o desvio se multiplica por −0,25. Assim ele alterna de sinal e diminui em magnitude. Um desvio de +8 vai a −2 e depois a +0,5.\n\nEm um equilíbrio Y = 5 + 0,8X, se X sobe persistentemente dez unidades, o nível de Y no equilíbrio aumenta oito unidades. Uma tendência determinística pode aparecer na relação, portanto, se Y = 2S + 0,4t + v e X = S + u, o desvio estacionário é Y − 2X − 0,4t. Um componente I(0) de variância finita não cancela a tendência de um passeio aleatório de variância crescente por reescala constante."
+      },
+      {
+        "titulo": "Encontrar duas relações e ler quem ajusta",
+        "texto": "Se Aₜ = Sₜ + aₜ, Bₜ = 2Sₜ + bₜ e Cₜ = −Sₜ + cₜ, com S um passeio aleatório e os demais termos conjuntamente estacionários, 2Aₜ − Bₜ e Aₜ + Cₜ eliminam Sₜ. Os vetores (2, −1, 0) e (1, 0, 1) são independentes porque um não é múltiplo do outro. Num VECM, um coeficiente de ajuste diferente de zero na equação de ΔY indica resposta ao desvio. Se o coeficiente de ajuste em ΔX é zero, o desvio defasado não entra diretamente nessa equação, embora possa haver outras conexões na dinâmica de curto prazo."
+      },
+      {
+        "titulo": "Fontes no projeto",
+        "texto": "assuntos.txt, tópico 6, Cointegração e Causalidade. 2v.a.jpeg, questão 8. Proc_estoc_2026.pdf e T_RU_2026_2.pdf, pré-requisitos de estacionariedade e raiz unitária. Para o método residual e a representação de correção de erro, a formulação segue Engle e Granger (1987), Co-integration and Error Correction."
+      }
+    ]
+  },
+  {
+    "id": "causalidade-granger",
+    "titulo": "Causalidade de Granger — equações, testes e retroalimentação",
+    "tempo": 35,
+    "revisao": {
+      "ideia": "Causalidade de Granger é evidência de que o passado de uma variável acrescenta informação para prever outra, dado o que já entra no modelo. Mudanças na frequência, nas defasagens ou nos controles podem mudar a conclusão.",
+      "conceitos": [
+        {
+          "titulo": "A equação define a direção",
+          "texto": "Para investigar moeda para PIB, teste conjuntamente as defasagens de moeda na equação do PIB. Para investigar PIB para moeda, faça o teste inverso na equação da moeda. Rejeições nas duas direções sustentam retroalimentação preditiva no sistema analisado."
+        },
+        {
+          "titulo": "Curto prazo e longo prazo",
+          "texto": "Em um VECM, restrições nas diferenças defasadas da outra variável avaliam seu conteúdo preditivo de curto prazo. O termo de correção de erro indica se o desequilíbrio passado ajuda a prever o ajuste. Declare qual canal a hipótese cobre."
+        },
+        {
+          "titulo": "Controles e interpretação de política",
+          "texto": "Um indicador antecipador pode perder poder preditivo quando o modelo inclui informações que resumem o mesmo movimento. A conclusão é condicional à especificação, e interpretar o efeito de uma intervenção exige uma estratégia de identificação."
+        }
+      ],
+      "caso": {
+        "pergunta": "Um VAR com gasto e crédito sugere que crédito antecede gasto. Após incluir renda, o teste deixa de detectar essa direção e a direção gasto para crédito continua sem evidência. Como comunicar a mudança a alguém que quer aumentar o gasto com uma política de crédito?",
+        "resposta": "No modelo com renda, a evidência ficou insuficiente para atribuir ao passado do crédito informação preditiva adicional sobre gasto. A direção inversa também ficou sem evidência nessa especificação. O efeito de uma política de crédito exige um desenho que identifique intervenções no crédito e considere os demais determinantes do gasto."
+      },
+      "alerta": "Correlação entre inovações do mesmo período descreve associação contemporânea. Para falar de precedência preditiva, use evidência sobre a informação passada e indique a direção testada."
+    },
+    "secoes": [
+      {
+        "titulo": "A pergunta é sobre previsão condicional",
+        "texto": "X causa Y no sentido de Granger quando incluir informação passada de X melhora a previsão de Y, condicionando ao passado de Y e às demais variáveis incluídas. Num VAR linear, teste os coeficientes das defasagens de X na equação de Y. A direção importa. Testar Y → X exige mudar a equação dependente. O resultado depende da frequência, das defasagens, da informação disponível e dos controles. Identificar a consequência de uma intervenção exige hipóteses estruturais adicionais."
+      },
+      {
+        "titulo": "Exemplo da 2ª VA: moeda e PIB",
+        "texto": "Denote o PIB por Y e a quantidade de moeda por M. Primeiro, examine se as duas séries são I(1) e cointegradas. O exercício menciona modelos univariados de primeira diferença. Para o caso I(1) sem cointegração e com uma defasagem no modelo conjunto, use yₜ = ΔYₜ e mₜ = ΔMₜ. Escreva as equações yₜ = a₀ + a₁yₜ₋₁ + b₁mₜ₋₁ + uₜ e mₜ = c₀ + c₁mₜ₋₁ + d₁yₜ₋₁ + vₜ. Teste H₀: b₁ = 0 para moeda → PIB. Na outra direção, teste H₀: d₁ = 0 para PIB → moeda. Com duas defasagens, os coeficientes cruzados em cada equação são testados em conjunto. A ordem preferida na estimação univariada oferece um ponto de partida, enquanto a escolha de defasagens do VAR deve considerar o sistema e o diagnóstico dos resíduos."
+      },
+      {
+        "titulo": "Como aplicar um teste conjunto",
+        "texto": "Na equação de Y, ajuste um modelo irrestrito com defasagens de Y e X e a versão restrita sem as defasagens de X, mantendo o resto igual e usando as mesmas datas. Sob as hipóteses usuais de um teste F para a regressão estacionária, F = [(SQR_R − SQR_U)/q]/[SQR_U/(n − kU)]. Aqui q é o número de restrições, kU é o número de coeficientes do modelo irrestrito e n conta as observações usadas. Um teste de Wald conjunto é outra opção, com a inferência adequada ao modelo.\n\nExemplo. Se SQR_R = 120, SQR_U = 100, q = 2 e n − kU = 95, a estatística F vale (20/2)/(100/95) = 9,50. Para um crítico fornecido de 3,09, rejeite a hipótese conjunta de coeficientes cruzados zero. Se a outra direção tiver p = 0,41, a 5% há evidência apenas para a primeira direção. Se ambos os testes rejeitarem, há evidência de retroalimentação preditiva no modelo."
+      },
+      {
+        "titulo": "Quando existe relação de longo prazo",
+        "texto": "Se as duas séries são I(1) e cointegradas, acrescente à equação de cada diferença o desvio de equilíbrio defasado. No VECM, o teste conjunto sobre as diferenças defasadas da outra série responde por um canal de curto prazo. O coeficiente do termo de correção descreve a resposta ao desequilíbrio de longo prazo. Por exemplo, se o termo de correção é significativo na equação de ΔY e os termos defasados ΔX não são conjuntamente significativos, há evidência de ajuste de Y ao equilíbrio sem evidência de um efeito adicional dessas diferenças defasadas nessa especificação. Especifique qual hipótese de Granger está testando, pois a análise completa pode envolver restrições tanto de curto quanto de longo prazo."
+      },
+      {
+        "titulo": "Efeitos contemporâneos, cautelas e roteiro",
+        "texto": "Em um VAR reduzido, uₜ e vₜ podem estar correlacionados na mesma data. Isso registra associação contemporânea entre inovações. Para atribuir direção a um efeito contemporâneo, é preciso identificar o sistema com hipóteses adicionais, como uma estrutura de ordenação justificada ou outras restrições econômicas. Uma relação que aparece no mesmo trimestre pode ter origem em eventos ordenados dentro do trimestre.\n\nPara interpretar o resultado, identifique as duas direções, a equação correspondente e quais defasagens entram no teste conjunto de cada direção. Se as séries são cointegradas, indique se a hipótese cobre o curto prazo, o ajuste ao equilíbrio ou ambos. Um p-valor alto pode refletir pouca informação, especificação inadequada ou um efeito pequeno. Informe as variáveis incluídas e reavalie a especificação se houver autocorrelação residual."
+      },
+      {
+        "titulo": "Prática complementar — horizonte e relações não lineares",
+        "texto": "Uma variável pode antecipar Y em dois períodos mesmo quando não acrescenta informação a um passo. Suponha Zₜ = Xₜ₋₁ + uₜ e Yₜ = Zₜ₋₁ + vₜ, com X, u e v independentes entre séries e ao longo do tempo, de média zero. Na origem t, a previsão de Yt+1 usa Zₜ. Para Yt+2, substitua Zt+1 = Xₜ + ut+1 e note que a previsão agora usa Xₜ. O efeito leva dois períodos porque passa por Z.\n\nUm VAR linear capta associações lineares entre defasagens e previsão. Para X simétrico de média zero, X pode ter covariância zero com X². Se Yₜ = X²ₜ₋₁ + εₜ, a magnitude de X passado é informativa mesmo quando o seu coeficiente linear não o é. Além disso, quando séries são I(1), aplicar diretamente o teste F usual em um VAR em níveis sem checar integração e cointegração pode produzir p-valores com referência inadequada."
+      },
+      {
+        "titulo": "Prever num VAR e interpretar a inclusão de controles",
+        "texto": "Num VAR(1), use o último valor de cada série da equação. Se a equação é Yₜ = 1 + 0,5Yₜ₋₁ + 0,2Xₜ₋₁ + εₜ, com observações anteriores 4 e 10 e inovação de média condicional zero, a previsão é 5. Na inferência, dois coeficientes cruzados podem ser individualmente imprecisos e ainda ter um teste conjunto significativo. Use o resultado do teste conjunto para a direção em análise. Se adicionar a renda faz o teste de crédito para consumo mudar de p = 0,01 para p = 0,42, a evidência preditiva anterior deixa de aparecer a 5% no novo conjunto de informação. Isso descreve a mudança entre especificações."
+      },
+      {
+        "titulo": "Fontes no projeto",
+        "texto": "assuntos.txt, tópico 6, Cointegração e Causalidade. 2v.a (2).jpeg, questão 10, PIB e quantidade de moeda. Proc_estoc_2026.pdf, pré-requisitos de estacionariedade. O conceito de previsão incremental segue Granger (1969), Investigating Causal Relations by Econometric Models and Cross-spectral Methods."
+      }
+    ]
+  }
+]

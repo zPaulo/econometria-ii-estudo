@@ -1,0 +1,267 @@
+[
+  {
+    "id": "fund-tendencia",
+    "titulo": "Tendência determinística e extrapolação",
+    "tempo": 45,
+    "revisao": {
+      "ideia": "Extrapolar uma tendência é projetar para o futuro um padrão estimado no passado. A forma escolhida determina o que se supõe constante ao avançar no tempo.",
+      "conceitos": [
+        {
+          "titulo": "Variação em unidades ou em percentual",
+          "texto": "Uma reta em nível descreve a mesma variação em unidades a cada período. Uma reta no logaritmo descreve a mesma taxa percentual por período. Uma curva que fica mais inclinada à medida que a série cresce pode indicar crescimento proporcional."
+        },
+        {
+          "titulo": "Inclinação e origem do tempo",
+          "texto": "A inclinação da reta em nível expressa a mudança por unidade de tempo. O intercepto é o nível ajustado na data escolhida como origem. Mudar a origem altera o intercepto e preserva a trajetória no calendário. Mudar de anos para meses altera a unidade da inclinação."
+        },
+        {
+          "titulo": "Ajuste histórico e previsão",
+          "texto": "Um bom ajuste descreve a amostra usada para estimar o modelo. Para avaliar a previsão, reserve períodos posteriores e compare o desempenho no horizonte de interesse. Uma quebra recente pode tornar pouco representativa a reta ajustada à amostra inteira. Métodos locais como LOESS têm pouco apoio para projetar muito além da última observação, pois perdem os vizinhos que sustentam a curva."
+        }
+      ],
+      "caso": {
+        "pergunta": "Os embarques mensais de um porto cresceram por anos, com acréscimos em toneladas cada vez maiores e taxas percentuais estáveis. Após uma restrição de capacidade, a série se estabilizou. Qual modelo descreve melhor a fase inicial e que cuidado cabe ao prever o próximo ano?",
+        "resposta": "Uma tendência linear em log descreve a fase de crescimento percentual estável. A estabilização introduz um regime diferente. Use dados do novo regime para avaliar uma projeção de nível ou um modelo com quebra e verifique se a restrição deve persistir no horizonte da previsão."
+      },
+      "alerta": "Relate o sinal, a unidade e o intervalo de tempo da inclinação. Uma taxa mensal e uma taxa anual descrevem passos diferentes da trajetória."
+    },
+    "secoes": [
+      {
+        "titulo": "O problema que o modelo resolve",
+        "texto": "Uma série temporal ordena observações no tempo, como vendas mensais ou produção trimestral. Antes de escolher um método, defina a frequência, a unidade de medida, o uso da previsão e o horizonte. Inspecione o gráfico em busca de tendência, sazonalidade, quebras, lacunas e pontos atípicos. Extrapolar significa prolongar uma estrutura estimada para períodos ainda sem observações. A validade do exercício depende de a estrutura continuar plausível no horizonte desejado.\n\nUm modelo determinístico separa a trajetória em função do tempo de um termo residual. Ele pode ser útil para descrever uma trajetória histórica mesmo quando sua extensão para o futuro é incerta."
+      },
+      {
+        "titulo": "Reta ajustada por mínimos quadrados",
+        "texto": "No modelo yₜ = a + bt + uₜ, o intercepto a representa o valor da reta em t = 0. A inclinação b mede a variação em unidades de y por unidade de t. Os mínimos quadrados escolhem â e b̂ que minimizam Σ[yₜ − (â + b̂t)]². O resíduo eₜ = yₜ − ŷₜ mostra quanto a observação ficou acima ou abaixo da reta. A reta resume toda a amostra com um intercepto e uma inclinação em comum.\n\nPara consulta, b̂ = Σ[(t − t̄)(yₜ − ȳ)]/Σ(t − t̄)² e â = ȳ − b̂t̄. Na interpretação, confira de que data parte o índice e se cada passo representa um mês, um trimestre ou um ano."
+      },
+      {
+        "titulo": "Exemplo resolvido de ajuste e previsão",
+        "texto": "Uma série trimestral é 10, 13 e 14 nos períodos 1, 2 e 3. As médias são t̄ = 2 e ȳ = 37/3. O numerador da inclinação é 4, o denominador é 2 e b̂ = 2 por trimestre. O intercepto é 25/3, cerca de 8,33. Para o trimestre 4, ŷ₄ = 25/3 + 2×4 = 49/3 ≈ 16,33. Para o trimestre 2, o valor ajustado é 37/3 e o resíduo é 13 − 37/3 = 2/3.\n\nSe o tempo é reescrito como s = t − 2, a reta vira ŷ = 37/3 + 2s. O intercepto passa a descrever o segundo trimestre e todas as previsões continuam iguais."
+      },
+      {
+        "titulo": "Tendência de crescimento percentual",
+        "texto": "Em ln(yₜ) = a + bt + uₜ, uma unidade de tempo multiplica o caminho ajustado por exp(b). A taxa exata é 100[exp(b) − 1]%. A aproximação 100b% é mais próxima quando b está perto de zero. Se t usa anos decimais e b = 0,12 ao ano, um mês acrescenta 0,12/12 = 0,01 ao log ajustado. Isso equivale a aproximadamente 1,01% ao mês. A exponencial do log previsto devolve o caminho ajustado em nível. Se o objetivo é a média de y, a variância do erro precisa entrar na volta do log à escala original. Se uₜ for normal, com média zero e variância constante σ², a média prevista na escala original é exp(a + bt + σ²/2). Esse ajuste decorre de E[exp(uₜ)] = exp(σ²/2)."
+      },
+      {
+        "titulo": "Pegadinhas e revisão ativa",
+        "texto": "Um mês ausente continua ocupando um lugar no calendário. Em uma tendência quadrática ŷₜ = a + bt + ct², a variação de t para t+1 é b + c(2t+1). A presença de c faz o acréscimo depender da data. O ajuste LOESS usa vizinhos locais, por isso é mais adequado para descrever o trecho observado do que para sustentar uma extrapolação distante.\n\nUma curva quadrática e uma reta ajustam bem as vendas até o fim da amostra, mas a curva prevê uma forte aceleração no ano seguinte. O que justificaria preferi-la? Procure um mecanismo econômico plausível para a aceleração e evidência de que ela melhora previsões em períodos posteriores aos usados no ajuste."
+      },
+      {
+        "titulo": "Material de apoio",
+        "texto": "Int_extsimples.pdf apresenta a escolha da forma funcional e a análise gráfica. Ext_simples_2026_R.pdf acompanha as aplicações. binarias_2026.pdf mostra o índice mensal de tempo em anos decimais e o ajuste com logaritmo."
+      }
+    ]
+  },
+  {
+    "id": "fund-dummies",
+    "titulo": "Variáveis binárias, sazonalidade e quebras",
+    "tempo": 45,
+    "revisao": {
+      "ideia": "Dummies traduzem no modelo hipóteses sobre quando a série muda e sobre a duração dessa mudança. Interações com o tempo permitem representar mudanças no ritmo de crescimento.",
+      "conceitos": [
+        {
+          "titulo": "Pulso, degrau e sazonalidade",
+          "texto": "Um pulso representa um desvio em uma observação. Um degrau representa um deslocamento de nível que começa em uma data e persiste. Dummies sazonais representam diferenças que reaparecem na mesma posição do calendário."
+        },
+        {
+          "titulo": "Referência para interpretar coeficientes",
+          "texto": "Com intercepto, omita uma categoria sazonal. Cada coeficiente indica a diferença em relação à categoria omitida, mantidos os outros termos do modelo. Escolher outra referência muda os coeficientes e preserva os valores ajustados."
+        },
+        {
+          "titulo": "Salto de nível e mudança de inclinação",
+          "texto": "Um degrau desloca a reta com a mesma inclinação. A interação do degrau com o tempo altera a inclinação e faz as trajetórias se afastarem ou se aproximarem. Ao centrar o tempo na data da quebra, o coeficiente do degrau mede o salto nessa data."
+        }
+      ],
+      "caso": {
+        "pergunta": "O consumo de energia sobe todo dezembro. Um apagão derruba o consumo em um mês. Após uma reforma tarifária, a série mantém o patamar esperado na data da mudança, mas passa a crescer mais devagar. Como representar os três padrões e o que se pode afirmar sobre a reforma?",
+        "resposta": "Use dummies mensais para o padrão de dezembro, um pulso para o mês do apagão e uma interação entre o degrau e o tempo centrado na data da reforma para a mudança de inclinação. A continuidade na data sugere manter o salto de nível em zero. A coincidência com a reforma sustenta uma hipótese, cuja interpretação causal depende do desenho do estudo e de outros eventos no período."
+      },
+      "alerta": "Antes de interpretar o coeficiente de uma dummy, identifique quando ela vale 1, qual é a categoria de referência e se há uma interação com o tempo."
+    },
+    "secoes": [
+      {
+        "titulo": "Da hipótese econômica à variável",
+        "texto": "Uma dummy assume 1 quando o evento ou grupo está presente e 0 quando está ausente. Em yₜ = a + bt + cDₜ + uₜ, as retas dos grupos são paralelas. A reta de referência, com Dₜ = 0, tem intercepto a. A outra tem intercepto a + c. A dummy de pulso vale 1 apenas em uma data. A dummy de degrau vale 1 a partir de uma data e representa uma mudança de nível persistente."
+      },
+      {
+        "titulo": "Sazonalidade com categorias",
+        "texto": "Para uma série trimestral, use intercepto e três dummies, omitindo um trimestre de referência. Se o quarto trimestre é a referência, os coeficientes dos outros trimestres medem diferenças em relação a ele, mantido o tempo fixo. Incluir as quatro dummies e um intercepto cria colinearidade perfeita, porque a soma das dummies é sempre 1. Deixar o intercepto de fora permite incluir as quatro dummies numa parametrização equivalente, quando os demais termos mantêm o mesmo papel.\n\nEm um modelo mensal com intercepto, vale a mesma lógica com 11 dummies. Ao prever um período futuro, preencha t com o novo período e as dummies com o mês ou trimestre da data prevista."
+      },
+      {
+        "titulo": "Exemplo resolvido de troca de referência",
+        "texto": "Considere ŷₜ = 100 + 2t − 6D₁ + 5D₂ + 8D₃, com o quarto trimestre omitido. Em t = 10, sendo segundo trimestre, a previsão é 100 + 20 + 5 = 125. Se o segundo trimestre passar a ser a referência, o novo intercepto é 105. Os coeficientes para o primeiro, terceiro e quarto trimestres passam a −11, 3 e −5. Essa troca muda as diferenças relatadas na equação e preserva os valores ajustados."
+      },
+      {
+        "titulo": "Quebra de inclinação e continuidade",
+        "texto": "Se a série muda no período k, um modelo flexível é ŷₜ = a + bt + cDₜ + d(t − k)Dₜ, com Dₜ = 1 para t ≥ k. Na quebra, o termo de interação vale zero e o salto entre as retas em t = k é c. A inclinação passa de b para b + d. Para uma mudança contínua de inclinação, imponha c = 0.\n\nConsidere que a trajetória anterior é 40 + 3t. A nova inclinação é 5 e as retas precisam se encontrar em t = 10. Adicione 2(t − 10)Dₜ. Na data da quebra ambas dão 70. Em t = 12, o caminho antigo prolongado é 76 e o novo chega a 80."
+      },
+      {
+        "titulo": "Pegadinhas e revisão ativa",
+        "texto": "Em a + bt + cDₜ + dtDₜ, o salto na data k é c + dk. Ao centrar a interação em k, o próprio coeficiente c expressa o salto. Em uma série com poucas observações, cada dummy ou interação adicional usa graus de liberdade. Ao comparar gráficos, procure evidência de que a mudança de patamar ou de inclinação persiste após a data. Um padrão que volta na mesma época do ano indica sazonalidade.\n\nO que significa um salto negativo acompanhado por uma mudança positiva na inclinação? O novo caminho começa abaixo da reta anterior prolongada e fica com inclinação maior, podendo ultrapassá-la mais à frente. O sinal da nova inclinação depende da soma entre a inclinação anterior e sua mudança."
+      },
+      {
+        "titulo": "Material de apoio",
+        "texto": "binarias_2026.pdf mostra mudanças de intercepto e inclinação em exemplos econômicos. 1VA_27_04_2026_resp.pdf sugere como reconhecer no gráfico uma quebra que pode ser representada com poucas dummies."
+      }
+    ]
+  },
+  {
+    "id": "fund-decomposicao",
+    "titulo": "Alisamento, decomposição e ajuste sazonal",
+    "tempo": 50,
+    "revisao": {
+      "ideia": "A decomposição distingue a trajetória de fundo, as oscilações de calendário e a variação irregular. Escolha a série bruta ou ajustada conforme a comparação que deseja fazer.",
+      "conceitos": [
+        {
+          "titulo": "Amplitude sazonal",
+          "texto": "Na forma aditiva, a distância entre a série e a tendência-ciclo em uma mesma estação tende a se manter em unidades da variável. Na multiplicativa, a distância cresce com o nível e a estação tem um efeito proporcional. A forma multiplicativa usual pressupõe valores positivos."
+        },
+        {
+          "titulo": "Série bruta, ajustada e tendência-ciclo",
+          "texto": "A série bruta informa o que foi observado. A série ajustada retira o padrão sazonal estimado e preserva a tendência-ciclo e o irregular. Assim, uma alta isolada no dado ajustado ainda pode refletir um choque temporário. Na decomposição aditiva, subtrair a média dos fatores sazonais faz com que sua soma seja zero, preservando as diferenças entre estações. Se a série é positiva e a sazonalidade cresce com o nível, aplicar STL em log permite recompor os componentes de forma multiplicativa."
+        },
+        {
+          "titulo": "Filtros e efeitos de calendário",
+          "texto": "X-11 usa filtros de médias móveis e SEATS extrai componentes de um modelo ARIMA. No X-13ARIMA-SEATS, efeitos como dias úteis e feriados móveis podem ser modelados antes da decomposição. Uma média centrada precisa de vizinhos futuros, por isso o fim da série pode ser revisto quando novos dados chegam."
+        }
+      ],
+      "caso": {
+        "pergunta": "As vendas de dezembro superam as de novembro na série bruta, mas caem na série ajustada. A alta de dezembro também ficou maior em reais à medida que o comércio cresceu. Como interpretar o resultado e que forma de decomposição vale investigar?",
+        "resposta": "As vendas observadas subiram. Depois de retirar a alta sazonal esperada para dezembro, o indicador mostra enfraquecimento na comparação mensal. Investigue a forma multiplicativa se o aumento em reais corresponder a uma proporção sazonal aproximadamente estável. Consulte a tendência-ciclo antes de interpretar a queda como uma reversão duradoura."
+      },
+      "alerta": "Uma alta que muda de mês com o Carnaval deve acompanhar a data do feriado. Uma dummy fixa de fevereiro representa um padrão diferente."
+    },
+    "secoes": [
+      {
+        "titulo": "Separe os movimentos da série",
+        "texto": "A tendência representa o movimento persistente de longo prazo. O ciclo descreve oscilações em torno da tendência com duração variável. A sazonalidade se repete em posições do calendário, como alta em dezembro. O irregular reúne variações que sobram depois de estimar os demais componentes.\n\nSe a amplitude sazonal é mais ou menos constante em unidades da série, use como ponto de partida a forma aditiva yₜ = TCₜ + Sₜ + Iₜ. Se cresce proporcionalmente ao nível e os componentes são positivos, a forma multiplicativa yₜ = TCₜ × Sₜ × Iₜ pode ser mais apropriada. TC agrega tendência e ciclo. O fator sazonal neutro é 0 no modelo aditivo e 1 no multiplicativo."
+      },
+      {
+        "titulo": "Como uma média móvel centrada funciona",
+        "texto": "Uma média móvel centrada suaviza a série usando observações de ambos os lados do período. Para uma frequência sazonal par, como quatro trimestres, a média de quatro termos fica entre dois períodos. A segunda média de ordem 2 alinha o resultado ao trimestre central. A média 2×4 atribui pesos (1/8, 1/4, 1/4, 1/4, 1/8) a cinco trimestres consecutivos. Na média entre duas janelas de quatro termos, as três observações centrais entram nas duas janelas, enquanto cada ponta entra em apenas uma. Por isso os pesos centrais valem o dobro dos pesos das pontas.\n\nDadas as observações 88, 96, 100, 104, 112, a estimativa para o trimestre central é 88/8 + 96/4 + 100/4 + 104/4 + 112/8 = 100. Como faltam vizinhos depois da última data, o mesmo filtro simétrico não está integralmente disponível na ponta. Uma média retrospectiva é calculável usando apenas dados presentes e passados."
+      },
+      {
+        "titulo": "Da tendência ao componente sazonal",
+        "texto": "Na forma aditiva, subtraia a tendência-ciclo dos dados e reúna os resultados de cada posição sazonal, como todos os primeiros trimestres. Faça a média dentro de cada grupo e normalize os fatores para que somem zero ao longo de um ciclo. Para normalizar os fatores aditivos, subtraia a média comum de cada um. Assim, −2, 0, 2 e 4 têm média 1 e se tornam −3, −1, 1 e 3. Na multiplicativa, divida os dados pela tendência-ciclo e divida cada fator provisório pela média dos fatores para normalizá-los.\n\nNa forma aditiva, se yₜ = 115, TCₜ = 100 e Sₜ = 12, o resíduo irregular é 3. A série dessazonalizada é 115 − 12 = 103, portanto preserva o irregular. Na forma multiplicativa, se yₜ = 132 e Sₜ = 1,10, o valor dessazonalizado é 132/1,10 = 120. Para voltar à escala com sazonalidade, multiplique pela sazonalidade prevista nessa data. Por exemplo, uma previsão dessazonalizada de 200 e um fator de dezembro de 1,15 dão 230 na escala original. Na forma aditiva, some o fator previsto."
+      },
+      {
+        "titulo": "Clássica, STL, X-11 e SEATS",
+        "texto": "A decomposição clássica apresenta o mecanismo de médias móveis e fatores sazonais por posição. STL usa suavizações locais e pode acomodar sazonalidade que evolui ao longo do tempo. Sua versão robusta reduz a influência de pontos atípicos. Para uma série positiva com estrutura multiplicativa, aplique uma decomposição aditiva a ln(yₜ). Pela regra do logaritmo, ln(TCₜ×Sₜ×Iₜ) = ln(TCₜ) + ln(Sₜ) + ln(Iₜ). A exponencial de cada componente devolve o fator correspondente na escala original. X-11 usa filtros de médias móveis. SEATS usa um modelo ARIMA para extrair componentes. No X-13ARIMA-SEATS, o ajuste pode modelar previamente dias úteis, feriados móveis e valores atípicos. O Carnaval precisa acompanhar a data efetiva do feriado, pois pode cair em meses diferentes. Num exemplo do IBGE, o regressor para dias úteis é o número de dias úteis no mês menos 21. Um mês com 22 dias úteis recebe 1 e um mês com 19 recebe −2. A resolução da 1ª VA de 27/04 relata que as previsões de curto prazo de um exemplo de sala coincidiram. Esse resultado depende do ajuste e dos dados usados no exemplo. Outros casos podem produzir previsões diferentes, pois X-11 e SEATS extraem componentes por métodos distintos. No roteiro local de R, seas(tot, x11 = \"\") solicita a decomposição X-11.\n\nO filtro Hodrick–Prescott trabalha com outra separação, entre tendência e ciclo. Um peso maior na penalização da mudança de inclinação gera uma tendência mais suave."
+      },
+      {
+        "titulo": "Pegadinhas e revisão ativa",
+        "texto": "Para comparar meses consecutivos, a série ajustada ajuda a retirar o padrão sazonal recorrente. Para medir o desvio irregular, retire também a tendência-ciclo. A estimativa do componente sazonal pode mudar após a entrada de novos dados, especialmente perto do fim da série.\n\nSe toda estação parecer elevar a série em relação à tendência-ciclo estimada, o que deve ser revisto? A normalização centra o perfil sazonal em zero na forma aditiva e em um na forma multiplicativa. Assim, as diferenças sazonais mostram o efeito de cada posição do calendário em relação ao nível de referência."
+      },
+      {
+        "titulo": "Material de apoio",
+        "texto": "alis_dec_2026.pdf fornece tipos de alisamento e decomposição. alis_dec_2026_R.pdf e script_Decomp_1_25.pdf acompanham os exemplos computacionais. ajuste_saz_ibge.pdf documenta a aplicação a séries de comércio no Brasil."
+      }
+    ]
+  },
+  {
+    "id": "fund-simples-holt",
+    "titulo": "Suavização exponencial simples e método de Holt",
+    "tempo": 50,
+    "revisao": {
+      "ideia": "A suavização atualiza a previsão quando chega uma observação. O formato das previsões futuras depende dos estados que o método acompanha, como nível e tendência.",
+      "conceitos": [
+        {
+          "titulo": "Nível constante entre horizontes",
+          "texto": "Na suavização simples, todos os horizontes previstos na mesma data recebem o nível estimado mais recente. Quando outra observação chega, o nível pode mudar. Esse método é candidato quando a série tem nível e a análise indica ausência de tendência persistente e de sazonalidade."
+        },
+        {
+          "titulo": "Resposta ao dado novo",
+          "texto": "Um α maior desloca o nível mais depressa diante de uma surpresa. Isso ajuda a acompanhar uma mudança persistente e aumenta a sensibilidade a choques isolados. Em Holt, β controla quanto a mudança recente do nível atualiza a inclinação estimada."
+        },
+        {
+          "titulo": "Tendência linear ou amortecida",
+          "texto": "Holt sem amortecimento prolonga a última inclinação estimada com o mesmo acréscimo por período. Holt amortecido preserva a direção no curto prazo e reduz o acréscimo a cada passo, o que ajuda quando a continuação da tendência perde plausibilidade em horizontes longos."
+        }
+      ],
+      "caso": {
+        "pergunta": "A demanda de uma unidade de saúde vem subindo de forma persistente, sem sazonalidade detectável. A região deve atingir um limite de cobertura nos próximos anos. Em que seriam diferentes as previsões da suavização simples, de Holt e de Holt amortecido?",
+        "resposta": "A suavização simples mantém o patamar atual em todos os horizontes. Holt prolonga o último ritmo de crescimento. Holt amortecido também acompanha a tendência, com acréscimos que diminuem à medida que o horizonte aumenta. Se o limite de cobertura torna improvável manter o ritmo por muito tempo, a trajetória amortecida é uma candidata a avaliar com previsões fora da amostra."
+      },
+      "alerta": "Para avaliar um erro de previsão, compare a observação com a previsão feita antes de conhecê-la. O nível atualizado já incorpora informação do período."
+    },
+    "secoes": [
+      {
+        "titulo": "Um estado que se atualiza a cada observação",
+        "texto": "A suavização exponencial simples estima um nível variável ℓₜ. Use-a como referência quando o gráfico sugere ausência de tendência persistente e de sazonalidade. Para 0 ≤ α ≤ 1, atualize ℓₜ = αyₜ + (1−α)ℓₜ₋₁. A previsão para t feita em t−1 é ℓₜ₋₁. A previsão feita depois de observar yₜ é ℓₜ para todo horizonte h ≥ 1.\n\nA mesma atualização pode ser escrita ℓₜ = ℓₜ₋₁ + αeₜ, com eₜ = yₜ − ℓₜ₋₁. Um α maior faz o nível reagir mais ao erro recente. O peso de uma observação com j defasagens é α(1−α)ʲ, quando ela está após a inicialização."
+      },
+      {
+        "titulo": "Exemplo resolvido de suavização simples",
+        "texto": "Com ℓ₀ = 100 e α = 0,25, a previsão para o primeiro período é 100. Se y₁ = 112, o erro é 12 e ℓ₁ = 100 + 0,25×12 = 103. Esse 103 é a previsão para o segundo período. Se y₂ = 99, o novo erro é −4 e ℓ₂ = 102. Depois de observar y₂, as previsões em um, dois e três passos são todas 102. Um α pequeno ajuda a explicar por que o patamar muda menos que a observação.\n\nA escolha do nível inicial importa mais no começo da amostra. Depois de k atualizações, o peso desse nível é (1−α)ᵏ. Em aplicações, parâmetros e estados iniciais podem ser estimados a partir dos erros em um passo do conjunto de treino."
+      },
+      {
+        "titulo": "Holt para séries com tendência",
+        "texto": "Holt acompanha um nível ℓₜ e uma inclinação bₜ. Sem amortecimento, atualize ℓₜ = αyₜ + (1−α)(ℓₜ₋₁ + bₜ₋₁) e bₜ = β(ℓₜ − ℓₜ₋₁) + (1−β)bₜ₋₁. A previsão para h períodos após t é ŷₜ₊ₕ|ₜ = ℓₜ + hbₜ.\n\nAntes de observar yₜ, a previsão para t usa nível e inclinação anteriores. Ao observar yₜ, recalcule primeiro o nível e depois a tendência. α controla a resposta do nível e β controla quanto da mudança recente de nível entra na inclinação."
+      },
+      {
+        "titulo": "Exemplo resolvido de Holt",
+        "texto": "Suponha ℓₜ₋₁ = 80, bₜ₋₁ = 4, α = 0,25, β = 0,5 e yₜ = 100. A previsão para t, feita no período anterior, era 84. A atualização do nível é ℓₜ = 0,25×100 + 0,75×84 = 88. A mudança de nível foi 88 − 80 = 8, então bₜ = 0,5×8 + 0,5×4 = 6. A previsão para t+1 é 94 e para t+3 é 106.\n\nSe a tendência extrapolada indefinidamente parece improvável, Holt amortecido acumula φ + φ² + ⋯ + φʰ vezes bₜ, com 0 < φ < 1. Para ℓₜ = 100, bₜ = 10 e φ = 0,8, a previsão em dois passos é 100 + (0,8 + 0,64)×10 = 114,4. Quando h cresce, a soma das potências se aproxima de φ/(1−φ). Mantidos os estados, a previsão converge para ℓₜ + bₜφ/(1−φ). Para os valores do exemplo, chega a 100 + 10×0,8/0,2 = 140."
+      },
+      {
+        "titulo": "Pegadinhas e revisão ativa",
+        "texto": "Compare o valor observado com a trajetória que já era prevista para a data. Em Holt, uma observação pode superar a anterior e ainda ficar abaixo da previsão, porque o método já antecipava parte do crescimento. Resíduos que repetem um padrão de mês ou trimestre indicam uma estrutura que o nível e a tendência deixam por explicar.\n\nDois ajustes de Holt produzem previsões próximas para o mês seguinte, mas um cresce muito mais em dois anos. Como comparar? Observe a inclinação final e se foi aplicado amortecimento. Depois avalie os modelos no horizonte relevante, usando o mesmo período de teste."
+      },
+      {
+        "titulo": "Material de apoio",
+        "texto": "sel_2026.pdf expande os pesos da suavização simples e apresenta as duas atualizações de Holt. SEL_2026_R.pdf acompanha os cálculos e exemplos de previsão."
+      }
+    ]
+  },
+  {
+    "id": "fund-winters-ets",
+    "titulo": "Holt–Winters e modelos ETS",
+    "tempo": 50,
+    "revisao": {
+      "ideia": "Holt–Winters atualiza nível, tendência e sazonalidade. A classificação ETS descreve separadamente o comportamento das inovações e os componentes que determinam a previsão.",
+      "conceitos": [
+        {
+          "titulo": "Amplitude do efeito sazonal",
+          "texto": "Use o gráfico para avaliar se a distância entre meses fortes e fracos permanece estável em unidades ou aumenta na proporção do nível. A primeira situação favorece a sazonalidade aditiva. A segunda favorece a multiplicativa quando as observações são positivas."
+        },
+        {
+          "titulo": "Erro e sazonalidade na notação ETS",
+          "texto": "A primeira letra indica a escala das inovações. Com erro multiplicativo, desvios de uma mesma proporção correspondem a diferenças maiores em unidades quando a previsão é maior. A última letra indica como a posição no calendário afeta a previsão. A letra do meio descreve a tendência."
+        },
+        {
+          "titulo": "Fator sazonal e horizonte da previsão",
+          "texto": "A previsão usa o fator da estação correspondente à data prevista. Em uma série trimestral, o próximo primeiro trimestre e o primeiro trimestre do ano seguinte usam o mesmo fator se forem previstos na mesma data. Nível e tendência ainda podem gerar valores previstos distintos."
+        }
+      ],
+      "caso": {
+        "pergunta": "Uma rede de lojas observa que o acréscimo típico de dezembro em relação à tendência é aproximadamente fixo em reais. Já os erros em reais se espalham mais quando o valor previsto é maior e ficam mais estáveis em termos percentuais. Com tendência linear, qual estrutura ETS vale testar?",
+        "resposta": "ETS(M,A,A) é um candidato. O primeiro M representa inovações proporcionais à previsão. O A intermediário representa a tendência aditiva, e o último A representa o acréscimo sazonal medido em reais. Compare as previsões desse modelo com as de outras especificações e da previsão ingênua sazonal, usando as mesmas datas e o horizonte relevante."
+      },
+      "alerta": "Leia a posição de cada letra em ETS. Um fator sazonal aditivo pode coexistir com erro multiplicativo."
+    },
+    "secoes": [
+      {
+        "titulo": "O que muda ao incluir sazonalidade",
+        "texto": "Em uma série com tendência e um padrão sazonal recorrente, Holt–Winters mantém três estados, o nível ℓₜ, a tendência bₜ e o fator sazonal Sₜ. O período sazonal m conta quantas observações há em um ciclo. Um ano corresponde a m = 12 em dados mensais ou m = 4 em dados trimestrais. α, β e γ controlam, respectivamente, quanto da nova informação entra no nível, na tendência e na sazonalidade. Um γ perto de zero deixa o perfil sazonal próximo dos valores anteriores.\n\nA sazonalidade aditiva soma um fator medido nas unidades de y. A multiplicativa usa um fator relativo e faz a amplitude variar com o nível. A forma multiplicativa usual pressupõe observações positivas e fatores sazonais positivos. Zeros tornam uma divisão ou razão problemática, conforme a etapa e a formulação. Para escolher o método, procure tendência e sazonalidade no gráfico e confirme o padrão no período de treino. Séries com nível apenas sugerem suavização simples. Séries com tendência sem sazonalidade sugerem Holt. Quando a tendência vem acompanhada de sazonalidade, Holt–Winters é um candidato. Uma regressão com dummies também é plausível quando quebras e efeitos de calendário podem ser descritos com poucos parâmetros."
+      },
+      {
+        "titulo": "Atualização com sazonalidade aditiva",
+        "texto": "Uma formulação usa ℓₜ = α(yₜ − Sₜ₋ₘ) + (1−α)(ℓₜ₋₁ + bₜ₋₁) e bₜ = β(ℓₜ − ℓₜ₋₁) + (1−β)bₜ₋₁. Para o estado sazonal, Sₜ = γ(yₜ − ℓₜ) + (1−γ)Sₜ₋ₘ. A atualização do nível desconta a sazonalidade esperada. A atualização sazonal compara o desvio observado em relação ao nível com o fator anterior da mesma posição do calendário. Esse raciocínio ajuda a interpretar as diferentes parametrizações.\n\nA previsão em h passos soma ℓₜ + hbₜ e o último fator sazonal conhecido que corresponde à data t+h. Além de um ciclo, as posições dos fatores se repetem. Em uma série trimestral, as previsões feitas hoje para um e cinco trimestres à frente usam o mesmo fator. Já a previsão para quatro trimestres à frente usa o fator da mesma estação da última observação, recém-atualizado."
+      },
+      {
+        "titulo": "Exemplo de atualização e escolha do fator",
+        "texto": "Uma série trimestral começa um primeiro trimestre com nível anterior 100, tendência 4 e fator do primeiro trimestre anterior −6. Após observar 103, com α = 0,4, β = 0,5 e γ = 0,2, o nível é 0,4×(103−(−6)) + 0,6×104 = 106. A nova tendência é 0,5×(106−100) + 0,5×4 = 5. O fator atualizado para o primeiro trimestre fica 0,2×(103−106) + 0,8×(−6) = −5,4.\n\nPara prever o próximo segundo trimestre, suponha que o último fator disponível daquele trimestre seja +2. A previsão é 106 + 5 + 2 = 113. Para o primeiro trimestre do ano seguinte, h = 4 e o fator é −5,4, dando 106 + 4×5 − 5,4 = 120,6."
+      },
+      {
+        "titulo": "Versão multiplicativa e tipos de erro",
+        "texto": "Na forma multiplicativa, a previsão é (ℓₜ + hbₜ) vezes o fator apropriado para t+h. A versão multiplicativa correspondente usa ℓₜ = α(yₜ/Sₜ₋ₘ) + (1−α)(ℓₜ₋₁ + bₜ₋₁), a mesma atualização de bₜ e Sₜ = γ(yₜ/ℓₜ) + (1−γ)Sₜ₋ₘ. Se o caminho de nível e tendência prevê 200 e o fator sazonal é 1,10, a previsão da observação é 220.\n\nA notação ETS(E,T,S) distingue tipo de erro, tendência e sazonalidade. A significa aditivo, M significa multiplicativo, N significa ausente e Ad significa tendência aditiva amortecida. Em um modelo com erro aditivo, yₜ = ŷₜ|ₜ₋₁ + eₜ. Com erro multiplicativo, yₜ = ŷₜ|ₜ₋₁(1 + eₜ). Previsão 80 e observação 92 geram erro aditivo 12 e inovação multiplicativa 0,15. Denote por fₜ a previsão feita em t−1. Com eₜ de variância condicional constante σ², o erro multiplicativo em unidades da série é fₜeₜ e seu desvio padrão condicional é |fₜ|σ. Se a previsão positiva dobra, o desvio padrão dobra e a variância quadruplica."
+      },
+      {
+        "titulo": "Pegadinhas e revisão ativa",
+        "texto": "A decomposição estima componentes para interpretar o comportamento da série e pode servir como etapa de um método de previsão. Holt–Winters atualiza estados a cada observação e tem uma regra própria para projetar esses estados em vários horizontes.\n\nAo comparar previsões, use os mesmos dados de teste, a mesma escala e o horizonte pertinente. O desempenho no treino pode favorecer um ajuste com mais flexibilidade. Inclua a previsão ingênua sazonal como referência quando houver sazonalidade. Ela repete a última observação disponível da mesma estação.\n\nUm modelo Holt–Winters ajusta bem a amostra de treino e a referência ingênua sazonal obtém erros menores na previsão de dois trimestres à frente. Que conclusão cabe? Para esse horizonte, o teste favorece a referência sazonal. Para decidir sobre outros horizontes, compare novamente o desempenho nas condições de uso correspondentes."
+      },
+      {
+        "titulo": "Material de apoio",
+        "texto": "sel_2026.pdf apresenta estados, fórmulas e a classificação ETS. SEL_2026_R.pdf acompanha os exemplos. 1VA_27_04_2026_resp.pdf compara a leitura das previsões de suavização simples, Holt e Holt–Winters."
+      }
+    ]
+  }
+]

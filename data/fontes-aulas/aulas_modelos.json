@@ -1,0 +1,440 @@
+[
+  {
+    "id": "processos-estocasticos",
+    "titulo": "Processos estocásticos e estacionariedade",
+    "tempo": 30,
+    "revisao": {
+      "ideia": "A estacionariedade fraca permite comparar diferentes trechos da série porque a média e a variância permanecem constantes e a autocovariância depende apenas da defasagem.",
+      "conceitos": [
+        {
+          "titulo": "O que pode mudar com o tempo",
+          "texto": "Uma tendência ou uma mudança de patamar pode alterar a média. Uma mudança na amplitude das flutuações pode alterar a variância. Uma série centrada no mesmo valor ao longo do tempo ainda pode falhar no critério de estacionariedade."
+        },
+        {
+          "titulo": "Choques transitórios e permanentes",
+          "texto": "Em torno de uma tendência determinística com desvios estacionários de memória curta, o efeito de um choque diminui e a série volta a acompanhar sua trajetória esperada. Num passeio aleatório, o choque se incorpora ao nível e muda o ponto de partida dos períodos seguintes. No passeio sem deriva, a previsão pontual mantém o último nível. A incerteza cresce porque o erro acumula choques conforme o horizonte aumenta."
+        },
+        {
+          "titulo": "Estacionariedade, ruído branco e independência",
+          "texto": "Uma série estacionária pode ter autocorrelação. O ruído branco tem variância constante e autocorrelação nula nas defasagens positivas, mas ainda pode apresentar dependência não linear. A estacionariedade estrita exige que toda a distribuição conjunta seja preservada ao deslocar as datas."
+        }
+      ],
+      "caso": {
+        "pergunta": "Duas séries municipais de consumo de energia crescem ao longo dos anos. Após uma interrupção temporária, a primeira volta à trajetória anterior, enquanto a segunda retoma o crescimento em um patamar mais baixo. Que hipótese cada reação sugere e como ela orienta o tratamento da tendência?",
+        "resposta": "Na primeira, a recuperação é compatível com uma tendência determinística e desvios transitórios. Vale verificar a estacionariedade dos desvios em relação à tendência. Na segunda, a mudança duradoura é compatível com choques que se acumulam no nível, o que motiva examinar a primeira diferença. Uma interrupção com data conhecida também pode marcar uma quebra estrutural, então a permanência observada precisa ser confrontada com o contexto e os testes."
+      },
+      "alerta": "Um gráfico horizontal não garante estacionariedade. Verifique a estabilidade da dispersão e da dependência, além da média."
+    },
+    "secoes": [
+      {
+        "titulo": "O que observar antes de modelar",
+        "texto": "Uma série econômica observada é uma realização de um processo estocástico, ou seja, uma coleção de variáveis aleatórias indexadas pelo tempo. Organize as datas, identifique a frequência e examine o gráfico para perguntar se períodos diferentes seguem a mesma dinâmica. Uma tendência desloca a média, a sazonalidade pode criar diferenças recorrentes entre meses ou trimestres e uma quebra pode mudar a média ou a dispersão de um trecho para outro."
+      },
+      {
+        "titulo": "Média, variância e dependência",
+        "texto": "Um processo fracamente estacionário tem média μ constante, variância finita e constante γ(0), e autocovariância γ(k) = Cov(Yₜ, Yₜ₋ₖ) que depende só de k. A estacionariedade estrita exige que qualquer distribuição conjunta seja preservada por translações no tempo. Se os segundos momentos existem, estacionariedade estrita implica estacionariedade fraca. Processos com os mesmos momentos podem ter distribuições marginais diferentes.\n\nConsidere variáveis independentes, normais de média zero e variância 1 em datas pares, e uniformes entre −√3 e √3 nas ímpares. Todas têm média zero, variância 1 e autocovariâncias nulas. O processo é fracamente estacionário. Uma translação de um período muda as distribuições marginais, então a estacionariedade estrita falha. Se a média alterna por trimestre, subtrair apenas uma média anual preserva as diferenças entre os trimestres. Nesse caso, a média constante exigida pela estacionariedade fraca ainda falha."
+      },
+      {
+        "titulo": "Ruído branco e inovação",
+        "texto": "Um ruído branco de média zero tem variância constante σ² e autocovariâncias nulas para defasagens não nulas. Uma hipótese mais forte diz que as inovações são independentes e identicamente distribuídas. Outra hipótese possível é normalidade. Estas hipóteses facilitam alguns resultados, mas a definição de estacionariedade fraca depende apenas dos momentos. Se duas variáveis forem independentes, suas funções quadráticas também serão independentes e E(X²Z²) = E(X²)E(Z²) quando esses momentos existem. Assim, uma desigualdade nessa identidade detecta dependência mesmo quando Cov(X,Z) = 0.\n\nSe εₜ tem variância constante σ² e Zₜ = aₜεₜ com aₜ determinístico, Var(Zₜ) = aₜ²σ². Se o módulo de aₜ varia no tempo, a variância de Zₜ varia e a condição de ruído branco fraco falha, mesmo com autocovariâncias nulas."
+      },
+      {
+        "titulo": "Cálculos de variância e autocovariância",
+        "texto": "Var(aX + bZ) = a²Var(X) + b²Var(Z) + 2abCov(X,Z). Para X e Z independentes, de variâncias 4 e 9, Var(2X − Z) = 16 + 9 = 25. Se a = 10 numa troca de unidade, a variância da inovação de aX é multiplicada por 100. Para um passeio aleatório de valor inicial fixo, Yₜ e Yₛ compartilham as inovações até a data menor. Assim Cov(Yₜ,Yₛ) = min(t,s)σ². Em uma amostra com muitas trajetórias simuladas, a variância entre os valores de uma mesma data estima Var(Yₜ) naquela data."
+      },
+      {
+        "titulo": "Exemplo resolvido de passeio aleatório",
+        "texto": "Considere Y₀ = 100, Yₜ = Yₜ₋₁ + εₜ e ruído branco com σ² = 4. Substituindo o passado, Yₜ = 100 + ε₁ + ⋯ + εₜ. A média é 100 em qualquer t, mas Var(Yₜ) = 4t. Em t = 3 a variância é 12 e em t = 10 é 40. A média constante é insuficiente para a estacionariedade. Na primeira diferença, ΔYₜ = εₜ, de média zero e variância 4."
+      },
+      {
+        "titulo": "Exemplo resolvido de tendência determinística",
+        "texto": "Agora considere Xₜ = 100 + 2t + uₜ, com uₜ estacionário. A média de Xₜ cresce 2 por período e a variância é constante. Subtrair 100 + 2t deixa uₜ. Um choque transitório em uₜ tem efeito conforme a dinâmica de u. No passeio aleatório, cada inovação entra de forma permanente no nível. Essa diferença orienta a escolha entre retirar uma tendência estimada e aplicar diferenças."
+      },
+      {
+        "titulo": "Armadilha na leitura do gráfico",
+        "texto": "Uma série aparentemente horizontal pode ter variância que cresce ou uma quebra de média. Um gráfico de 60 meses tampouco distingue sozinho um passeio aleatório de um AR estacionário muito persistente. Use o gráfico para levantar hipóteses e os testes e correlogramas para refiná-las."
+      },
+      {
+        "titulo": "Prática com verificação",
+        "texto": "Um índice segue um passeio aleatório com deriva positiva. Por que os níveis ficam mais dispersos em horizontes longos, mesmo quando as variações de um período para o outro têm dispersão constante? Confira. Cada nível incorpora os choques anteriores, de modo que a incerteza acumulada cresce com o horizonte. Cada variação contém a deriva e apenas o choque daquele período, o que mantém sua média e sua variância estáveis."
+      },
+      {
+        "titulo": "Materiais da disciplina",
+        "texto": "Proc_estoc_2026.pdf apresenta estacionariedade, ruído branco e passeio aleatório. T_RU_2026_2.pdf discute tendências e teste de raiz unitária. PE_int_R.pdf traz exemplos em R."
+      }
+    ]
+  },
+  {
+    "id": "raiz-unitaria",
+    "titulo": "Raiz unitária e escolha da diferença",
+    "tempo": 35,
+    "revisao": {
+      "ideia": "Uma raiz unitária regular faz os choques persistirem no nível. A primeira diferença pode tornar a série estacionária e muda a pergunta econômica do nível para a variação entre períodos.",
+      "conceitos": [
+        {
+          "titulo": "ADF e KPSS partem de hipóteses diferentes",
+          "texto": "O ADF parte da hipótese de raiz unitária. O KPSS parte da hipótese de estacionariedade em torno de um nível ou de uma tendência. Quando o ADF deixa de rejeitar e o KPSS rejeita, a evidência favorece a raiz unitária, desde que as duas especificações façam sentido para a série."
+        },
+        {
+          "titulo": "A tendência faz parte da hipótese",
+          "texto": "Se houver tendência determinística plausível, considere as versões apropriadas dos testes. Rejeitar a raiz unitária nesse caso pode ser compatível com desvios estacionários em torno de uma trajetória crescente, mesmo quando a média do nível varia com o tempo."
+        },
+        {
+          "titulo": "Usar a menor ordem de diferença sustentada pelos dados",
+          "texto": "Se os testes e os gráficos sustentam uma raiz regular em nível e estacionariedade após a primeira diferença, d = 1 é o candidato natural. Diferenciar de novo pode introduzir autocorrelação e mudar a interpretação para a variação da variação."
+        }
+      ],
+      "caso": {
+        "pergunta": "Um índice de atividade apresenta um salto no mês em que o órgão responsável mudou a metodologia. O ADF em nível não rejeita a raiz unitária e o KPSS rejeita a estacionariedade em torno de uma constante. Há motivo para investigar algo antes de adotar d = 1?",
+        "resposta": "Sim. Um deslocamento de patamar na data conhecida pode produzir esse resultado mesmo com desvios estacionários em torno dos patamares. Investigue a série com uma especificação que admita a quebra e use testes adequados a ela. A primeira diferença ganha respaldo se a evidência de raiz unitária persistir e a série diferenciada se mostrar estacionária."
+      },
+      "alerta": "Deixar de rejeitar a hipótese nula não equivale a confirmá-la. Se os testes dão sinais conflitantes, revise os termos determinísticos, as quebras e o poder dos testes."
+    },
+    "secoes": [
+      {
+        "titulo": "O que a raiz altera",
+        "texto": "Num AR(1), Yₜ = φYₜ₋₁ + εₜ. Se |φ| < 1, os efeitos das inovações anteriores diminuem geometricamente. Se φ = 1, eles se acumulam no nível. Em notação de defasagens, φ = 1 gera o fator (1 − L), em que LYₜ = Yₜ₋₁. Aplicar (1 − L) faz a primeira diferença ΔYₜ = Yₜ − Yₜ₋₁."
+      },
+      {
+        "titulo": "Como funciona Dickey–Fuller",
+        "texto": "Subtraia Yₜ₋₁ dos dois lados do AR(1). O coeficiente de Yₜ₋₁ passa a ser δ = φ − 1. A versão usual do teste usa H₀: δ = 0, correspondente à raiz unitária, contra a alternativa δ < 0. A referência é a distribuição de Dickey–Fuller para a especificação estimada. A estatística parecida com t tem valores críticos próprios."
+      },
+      {
+        "titulo": "Como funciona Dickey–Fuller aumentado",
+        "texto": "No ADF, a equação pode incluir intercepto, tendência determinística e diferenças defasadas. Uma forma geral é ΔYₜ = a + bt + δYₜ₋₁ + γ₁ΔYₜ₋₁ + ⋯ + γₖΔYₜ₋ₖ + eₜ. Os termos em diferenças ajudam a acomodar autocorrelação nos erros. Escolha os termos determinísticos e use a tabela da especificação correspondente. Confira se a ordem k deixa resíduos sem dependência serial relevante."
+      },
+      {
+        "titulo": "Reescrever um AR(2) e testar diferenças sucessivas",
+        "texto": "Para Yₜ = φ₁Yₜ₋₁ + φ₂Yₜ₋₂ + εₜ, substitua Yₜ₋₂ por Yₜ₋₁ − ΔYₜ₋₁ e subtraia Yₜ₋₁. Obtém-se ΔYₜ = (φ₁ + φ₂ − 1)Yₜ₋₁ − φ₂ΔYₜ₋₁ + εₜ. Quando φ₁ + φ₂ = 1, o polinômio 1 − φ₁L − φ₂L² se anula em L = 1. Se a primeira diferença ainda apresenta evidência de raiz regular, a segunda é Δ²Yₜ = (1 − L)²Yₜ = Yₜ − 2Yₜ₋₁ + Yₜ₋₂. Se apenas a segunda diferença for estacionária, leia os correlogramas de Δ²Yₜ e considere d = 2.\n\nA frequência zero corresponde ao comportamento sem oscilação ou de prazo muito longo. Na leitura do polinômio AR, ela corresponde a L = 1. Para distinguir 1 − 1,3L + 0,3L² de 1 − 1,3L + 0,4L² nessa frequência, avalie em 1. O primeiro vale zero e tem o fator (1 − L). O segundo vale 0,1 e não tem essa raiz em +1. Examine as demais raízes para classificar a dinâmica completa."
+      },
+      {
+        "titulo": "Como o KPSS complementa o ADF",
+        "texto": "O KPSS tem hipótese nula de estacionariedade em torno de uma constante ou de uma tendência determinística, conforme a versão. No ADF, estatísticas suficientemente negativas conduzem à rejeição da raiz unitária. No KPSS, estatísticas suficientemente altas conduzem à rejeição da estacionariedade especificada. Compare versões com termos determinísticos compatíveis. Se ambos rejeitam ou ambos deixam de rejeitar, reveja a especificação, a amostra, eventuais quebras e o poder dos testes."
+      },
+      {
+        "titulo": "Exemplo resolvido com dois testes",
+        "texto": "Em nível, o ADF com constante deu −2,10, com valor crítico −2,89 a 5 por cento. O KPSS de nível deu 0,82, com limite 0,46. Assim, o ADF não rejeita e o KPSS rejeita. Na primeira diferença, o ADF deu −4,10 contra −2,89 e o KPSS deu 0,18 contra 0,46. Temos combinação compatível com uma raiz unitária regular no nível e estacionariedade da diferença. Use d = 1 como candidato e examine FAC e FACP da diferença."
+      },
+      {
+        "titulo": "Armadilha de diferenciar demais",
+        "texto": "Se Yₜ já é ruído branco de variância σ², então ΔYₜ = Yₜ − Yₜ₋₁ tem variância 2σ². Sua autocovariância na defasagem 1 é −σ². Logo, ρ(1) = −0,5. Nesse exemplo, a transformação cria dependência e introduz um fator MA na fronteira de invertibilidade. Um forte pico negativo em 1 pode sugerir excesso de diferenças, embora não baste como prova."
+      },
+      {
+        "titulo": "Quando a série tem quebra conhecida",
+        "texto": "Uma revisão de metodologia ou uma mudança de política pode deslocar permanentemente o nível sem gerar raiz unitária. Use a data e o tipo de mudança para investigar a hipótese, por exemplo com uma especificação que admite quebra e valores críticos apropriados. O ADF padrão sem quebra pode ter dificuldade em separar a mudança determinística da persistência estocástica."
+      },
+      {
+        "titulo": "Prática com verificação",
+        "texto": "Para uma série com tendência visual, o ADF com tendência rejeita raiz unitária e o KPSS de tendência não rejeita estacionariedade. O que essa combinação sustenta? Confira. Os resultados são compatíveis com desvios estacionários em torno de uma tendência determinística. Modele essa trajetória e examine os desvios antes de recorrer à primeira diferença."
+      },
+      {
+        "titulo": "Leitura dos valores da lista da 2ª VA",
+        "texto": "A lista fornece ADF de −1,619 com limite −1,95 a 5 por cento. Como −1,619 > −1,95, a raiz unitária não é rejeitada. Em outro item, o KPSS dá 3,1948 contra 0,739 a 1 por cento. Como 3,1948 > 0,739, rejeita-se a hipótese de estacionariedade naquele exercício. Declare a hipótese testada e a decisão antes de explicar sua implicação."
+      },
+      {
+        "titulo": "Materiais da disciplina",
+        "texto": "T_RU_2026_2.pdf apresenta Dickey–Fuller, ADF e KPSS. Proc_estoc_2026.pdf traz a interpretação da raiz no processo. O arquivo ex_teorico_18_05_26 (1).pdf inclui exercícios de leitura de valores críticos."
+      }
+    ]
+  },
+  {
+    "id": "ar-ma",
+    "titulo": "Modelos AR e MA e leitura de correlogramas",
+    "tempo": 35,
+    "revisao": {
+      "ideia": "A FAC e a FACP ajudam a formular hipóteses sobre como a série carrega efeitos do passado. Leia os dois padrões em conjunto na série estacionária e confira a escolha nos resíduos.",
+      "conceitos": [
+        {
+          "titulo": "FAC e FACP respondem a perguntas distintas",
+          "texto": "A FAC mostra a associação linear entre observações separadas por uma defasagem. A FACP mede o que resta dessa associação após controlar linearmente os valores intermediários. Na primeira defasagem não há intermediários, então elas coincidem."
+        },
+        {
+          "titulo": "Como distinguir AR de MA",
+          "texto": "Num AR puro, a dinâmica passa pelos valores anteriores e a FACP teórica é nula após a defasagem de ordem do modelo, enquanto a FAC decai. Num MA puro, cada choque atua diretamente por um número finito de períodos. A FAC teórica é nula após a defasagem de ordem do modelo e a FACP costuma decair."
+        },
+        {
+          "titulo": "Ler persistência e oscilação",
+          "texto": "Um AR estacionário pode ter uma FAC que se aproxima de zero lentamente. Num AR de primeira ordem com coeficiente negativo, o choque produz desvios alternados que perdem força. Uma cauda lenta sugere investigar estacionariedade antes de escolher uma ordem alta."
+        }
+      ],
+      "caso": {
+        "pergunta": "A variação mensal das encomendas já é estacionária. Sua FAC tem dois picos iniciais e fica perto de zero nas demais defasagens, enquanto a FACP decai por várias defasagens. Um colega propõe AR(2) por causa dos dois picos. Qual candidato o conjunto sustenta melhor?",
+        "resposta": "O padrão favorece um MA(2), porque os dois picos seguidos de corte aparecem na FAC. Um AR(2) puro teria corte na FACP e cauda na FAC. No MA(2), duas observações separadas por mais de dois meses não compartilham inovações. Estime o candidato e examine se os resíduos ainda apresentam dependência serial."
+      },
+      "alerta": "O corte é uma propriedade teórica. Em um correlograma amostral, procure o padrão dominante e trate um pico isolado como evidência limitada."
+    },
+    "secoes": [
+      {
+        "titulo": "Computar FAC e FACP",
+        "texto": "A função de autocorrelação, FAC, é ρ(k) = γ(k)/γ(0) em um processo estacionário. Pela simetria da covariância, ρ(−k) = ρ(k). A função de autocorrelação parcial, FACP, mede a associação linear na defasagem k após controlar as defasagens intermediárias. Na primeira defasagem, FAC e FACP coincidem. Em dados reais, as duas funções estimadas variam por efeito da amostra."
+      },
+      {
+        "titulo": "Checagens da FAC e equações de Yule–Walker",
+        "texto": "A matriz de correlação de três datas consecutivas usa 1 na diagonal, a = ρ(1) entre as datas vizinhas e b = ρ(2) entre as datas mais afastadas. Seu determinante, 1 − 2a² + 2a²b − b², tem de ser não negativo. Por exemplo, a = 0,75 e b = 0 dariam −0,125, logo o par é impossível para uma FAC teórica. Num AR(2), as condições ρ(1) = φ₁ + φ₂ρ(1) e ρ(2) = φ₁ρ(1) + φ₂ dão φ₂ = [ρ(2) − ρ(1)²]/[1 − ρ(1)²] e φ₁ = ρ(1)(1 − φ₂). Para ρ(1) = 0,5 e ρ(2) = 0,40, o par é φ₁ = 0,4 e φ₂ = 0,2."
+      },
+      {
+        "titulo": "Reconhecer um AR",
+        "texto": "Em um AR(p), Yₜ depende dos seus p valores defasados, além da inovação atual. Num AR(1) de média μ, Yₜ − μ = φ(Yₜ₋₁ − μ) + εₜ. Para |φ| < 1, ρ(k) = φᵏ. Se φ é negativo, os sinais da FAC alternam ao longo das defasagens. Num AR(p) puro de ordem p, a FACP teórica zera após p. A FAC geralmente decai e pode oscilar."
+      },
+      {
+        "titulo": "Exemplo resolvido de AR(1)",
+        "texto": "Considere φ = −0,6. A FAC teórica tem ρ(1) = −0,6, ρ(2) = 0,36 e ρ(3) = −0,216. A FACP vale −0,6 na defasagem 1 e zero da defasagem 2 em diante. Uma FAC alternante e amortecida junto com uma FACP de primeira ordem sugere testar um AR(1) negativo."
+      },
+      {
+        "titulo": "Como obter a representação MA infinita de um AR",
+        "texto": "Escreva o AR(1) centrado como Xₜ = φXₜ₋₁ + εₜ. Substituir Xₜ₋₁ por φXₜ₋₂ + εₜ₋₁ dá Xₜ = εₜ + φεₜ₋₁ + φ²Xₜ₋₂. Ao expandir até a defasagem m, obtém-se Xₜ = εₜ + φεₜ₋₁ + ⋯ + φᵐ⁻¹εₜ₋ₘ₊₁ + φᵐXₜ₋ₘ. Na solução estacionária com |φ| < 1, o termo final vai a zero em média quadrática. A série é então uma soma infinita de choques com pesos geométricos. Se φ = 0,6, a terceira autocorrelação é 0,6³ = 0,216. A presença de infinitos termos é compatível com autocorrelações que diminuem para zero."
+      },
+      {
+        "titulo": "Reconhecer um MA",
+        "texto": "Em um MA(q), Yₜ contém a inovação atual e até q inovações defasadas. Escrevendo o MA(1) com sinal positivo, Yₜ = μ + εₜ + θεₜ₋₁. Sua variância é (1 + θ²)σ². A autocovariância em 1 é θσ² e em k ≥ 2 é zero. Logo, ρ(1) = θ/(1 + θ²), com |ρ(1)| ≤ 0,5, pois (|θ| − 1)² ≥ 0. Num MA(q) puro, a FAC teórica zera após q e a FACP geralmente decai. Em apostilas que escrevem o termo como −θεₜ₋₁, o θ publicado tem sinal oposto para a mesma equação."
+      },
+      {
+        "titulo": "Exemplo resolvido de MA(1)",
+        "texto": "Com θ = 0,5 e σ² = 4 na convenção positiva, Var(Yₜ) = 5 e γ(1) = 2. Então ρ(1) = 2/5 = 0,4. Para ρ(2), compare Yₜ com Yₜ₋₂. Eles não compartilham inovações e a autocorrelação é zero. Em um MA puro, a média móvel se refere a choques não observados."
+      },
+      {
+        "titulo": "Exemplo resolvido de MA(2) no sinal da prova",
+        "texto": "Use Yₜ = εₜ − 0,7εₜ₋₁ + 0,2εₜ₋₂, com Var(εₜ) = 4. Yₜ e Yₜ₋₂ compartilham somente εₜ₋₂, com pesos 0,2 e 1. Portanto, γ(2) = 0,2 × 4 = 0,8. A variância de Yₜ é 4(1 + 0,7² + 0,2²) = 6,12 e ρ(2) = 0,8/6,12 ≈ 0,131. A partir da terceira defasagem não há choques compartilhados e a FAC teórica zera. O corte nesse exemplo pertence à FAC.\n\nPara um MA(q) de coeficientes a₀ = 1, a₁, …, a_q, com a_j já incluindo o sinal, a regra geral é γ(k) = σ²Σ a_j a_(j+k), de j = 0 a q−k para 0 ≤ k ≤ q. Se o polinômio estiver escrito como 1 − θ₁L − θ₂L², os coeficientes na convenção 1 + a₁L + a₂L² são a₁ = −θ₁ e a₂ = −θ₂. Um θ₂ publicado negativo produz coeficiente positivo na segunda defasagem."
+      },
+      {
+        "titulo": "Raízes AR e MA",
+        "texto": "Para um AR causal, as raízes de Φ(L) ficam fora do círculo unitário. Em (1 − 0,8L)(1 − 0,6L), as raízes são 1,25 e aproximadamente 1,67, mesmo que o coeficiente AR da primeira defasagem seja 1,4. A invertibilidade usa as raízes da parte MA. No MA(1) positivo, 1 + θL tem raiz −1/θ quando θ ≠ 0, de modo que |θ| < 1 dá invertibilidade. Um MA finito permanece fracamente estacionário com inovações de ruído branco mesmo se tiver uma raiz MA dentro do círculo."
+      },
+      {
+        "titulo": "Inverter um MA e comparar representações",
+        "texto": "No MA(1) centrado, escreva εₜ = Yₜ − θεₜ₋₁ e substitua sucessivamente os erros passados. Aparecem Yₜ − θYₜ₋₁ + θ²Yₜ₋₂ e os termos seguintes de razão −θ. Para θ = 0,4, os primeiros pesos são 1, −0,4 e 0,16. Se |θ| > 1, use θ′ = 1/θ e variância σ′² = θ²σ² para obter a versão invertível com a mesma FAC e autocovariância. Confira na fórmula da variância e em γ(1) = θσ². Por exemplo, θ = 1,5 torna-se θ′ = 2/3 e a variância da inovação é multiplicada por 2,25."
+      },
+      {
+        "titulo": "Decaimento oscilante no AR(2)",
+        "texto": "Se a FAC assume ρ(k) = rᵏ[A cos(kω) + B sen(kω)], com 0 < r < 1, a parte trigonométrica oscila e rᵏ encolhe a amplitude. Para ω = π/3, somar seis defasagens acrescenta 2π aos ângulos. A fase se repete e ρ(k + 6) = r⁶ρ(k), logo a oscilação fica menor a cada volta."
+      },
+      {
+        "titulo": "Armadilha de leitura amostral",
+        "texto": "Em amostras reais, alguns picos surgem por acaso. A interpretação de corte é um padrão de conjunto, com atenção às primeiras defasagens e aos múltiplos sazonais. Estime candidatos plausíveis e confira se seus resíduos preservam dependência. Uma única barra distante raramente justifica aumentar muito a ordem."
+      },
+      {
+        "titulo": "Prática com verificação",
+        "texto": "Uma série estacionária tem FAC que alterna de sinal e perde intensidade, enquanto a FACP apresenta apenas um pico inicial negativo. Que dinâmica sugerir e o que a alternância significa? Confira. O padrão favorece um AR(1) negativo. Um desvio positivo em relação à média tende a ser seguido por um desvio negativo, e o efeito vai se dissipando ao longo do tempo."
+      },
+      {
+        "titulo": "Materiais da disciplina",
+        "texto": "BJR_2026.pdf desenvolve propriedades de AR e MA. O arquivo ex_pratico_18_05_26 (1).pdf reúne correlogramas para identificação. A frente da 2ª VA aborda o corte da FAC do MA(2), a expansão MA infinita do AR(1) e uma FAC muito persistente nas questões 1, 2 e 6."
+      }
+    ]
+  },
+  {
+    "id": "arma-arima",
+    "titulo": "De ARMA a ARIMA na escala original",
+    "tempo": 35,
+    "revisao": {
+      "ideia": "O ARIMA descreve a dinâmica ARMA após aplicar as diferenças necessárias. Separe a ordem do modelo, a variável efetivamente ajustada e a escala em que a previsão será comunicada.",
+      "conceitos": [
+        {
+          "titulo": "Identificar p, d e q na ordem certa",
+          "texto": "Escolha d pela evidência sobre estacionariedade. Leia p e q na série transformada, onde p representa defasagens da série de trabalho e q representa defasagens dos choques. Quando d é zero, a dinâmica ARMA se aplica diretamente à série em nível. No ARMA(1,1) com primeira autocorrelação não nula, a cauda da FAC segue o coeficiente AR. Se ele for negativo, os sinais alternam."
+        },
+        {
+          "titulo": "Comparar candidatos quando FAC e FACP têm cauda",
+          "texto": "Um ARMA misto geralmente produz caudas nos dois correlogramas. Compare candidatos de baixa ordem com diagnóstico e critérios de informação. Se AR e MA compartilham um fator que pode ser cancelado, a mesma dinâmica admite uma representação de ordem menor."
+        },
+        {
+          "titulo": "Interpretar previsões depois da diferença",
+          "texto": "A previsão da primeira diferença fala da mudança em relação ao período anterior. Para obter o nível previsto, acumule as mudanças previstas a partir do último nível observado. Assim, um choque que deixa de afetar as diferenças pode continuar incorporado ao nível."
+        }
+      ],
+      "caso": {
+        "pergunta": "Um ARIMA(0,1,1) sem deriva para um índice de preços prevê alta no mês seguinte e variação zero nos meses posteriores. O analista conclui que o índice voltará ao nível atual. Como interpretar a trajetória prevista?",
+        "resposta": "A alta inicial leva o índice previsto a um patamar mais alto. Com variação zero nos meses seguintes, a previsão permanece nesse novo patamar. O efeito que some após o primeiro passo é o da última inovação sobre as variações previstas. A alta inicial continua presente nos níveis previstos."
+      },
+      "alerta": "Quando d = 1, um coeficiente AR descreve a persistência das variações. Confira também a parametrização antes de interpretar a constante do software como deriva."
+    },
+    "secoes": [
+      {
+        "titulo": "Juntar as duas dinâmicas",
+        "texto": "ARMA(p,q) combina p defasagens da série e q defasagens das inovações. Para a série centrada, Φ(L)Xₜ = Θ(L)εₜ, em que Φ(L) = 1 − φ₁L − ⋯ − φₚLᵖ e Θ(L) = 1 + θ₁L + ⋯ + θ_q L^q. Em um ARMA misto típico, FAC e FACP decaem. A identificação propõe ordens candidatas e o diagnóstico decide se a dinâmica restante é aceitável."
+      },
+      {
+        "titulo": "Exemplo resolvido de cauda da FAC num ARMA(1,1)",
+        "texto": "Num ARMA(1,1) causal estacionário, escreva Xₜ = φXₜ₋₁ + εₜ + θεₜ₋₁. Para k ≥ 2, Xₜ₋ₖ depende apenas de inovações anteriores às duas que aparecem explicitamente na equação. Tomando a autocovariância com Xₜ₋ₖ, resta γ(k) = φγ(k−1). Dividindo por γ(0), obtemos ρ(k) = φρ(k−1). Se φ = 0,5 e ρ(1) = 0,4, a FAC nos lags 2 e 3 é 0,20 e 0,10. Em geral a FAC decai e pode alternar conforme o sinal de φ. Um corte exato seria um caso especial, como φ = 0 ou cancelamento dos fatores."
+      },
+      {
+        "titulo": "Variância a partir dos choques",
+        "texto": "Se Xₜ = εₜ + ψ₁εₜ₋₁ + ψ₂εₜ₋₂ + ⋯, a variância é σ²(1 + ψ₁² + ψ₂² + ⋯), porque inovações de datas diferentes são descorrelacionadas. No ARMA(1,1) com Φ(L) = 1 − φL e Θ(L) = 1 + θL, ψⱼ = (φ + θ)φʲ⁻¹ para j ≥ 1. Somar os quadrados dá Var(Xₜ) = σ²[1 + (φ + θ)²/(1 − φ²)] para |φ| < 1. No AR(1), ponha θ = 0 e encontre σ²/(1 − φ²)."
+      },
+      {
+        "titulo": "Exemplo resolvido de fator comum",
+        "texto": "Na lista da 2ª VA, a equação de um ARIMA(2,1,1) traz os coeficientes −0,2 e 0,24 nas defasagens da série e +0,6 na inovação defasada. Escreva essa equação na série diferenciada Xₜ = ΔYₜ. Sua parte AR é 1 + 0,2L − 0,24L² = (1 − 0,4L)(1 + 0,6L) e a parte MA é 1 + 0,6L. Cancele o fator comum, de raiz fora do círculo unitário, e obtenha Xₜ = 0,4Xₜ₋₁ + εₜ. Para o nível Yₜ, a ordem reduzida é ARIMA(1,1,0). Se os fatores forem apenas próximos, compare os resíduos dos dois ajustes antes de reduzir."
+      },
+      {
+        "titulo": "Como ler a ordem ARIMA",
+        "texto": "ARIMA(p,d,q) descreve um ARMA(p,q) aplicado à série com d diferenças regulares. Se Xₜ = ΔYₜ segue um MA(2), Yₜ segue um ARIMA(0,1,2), desde que essa seja uma representação mínima. Leia p e q na parte estacionária, após decidir d. Quando d = 0, a classe inclui o ARMA.\n\nO ARIMA(0,1,0) sem deriva tem ΔYₜ = εₜ. Na escala original, Yₜ = Yₜ₋₁ + εₜ, então ele é o passeio aleatório sem deriva. Para expandir um modelo como (1 − 0,3L)(1 − L)Yₜ = (1 − 0,2L)εₜ, escreva primeiro Xₜ = (1 − L)Yₜ. A equação fica Xₜ = 0,3Xₜ₋₁ + εₜ − 0,2εₜ₋₁. Essa etapa ajuda a manter p, d e o sinal do MA separados."
+      },
+      {
+        "titulo": "Exemplo resolvido na escala diferenciada",
+        "texto": "Se ΔYₜ = 0,5ΔYₜ₋₁ + εₜ, trata-se de ARIMA(1,1,0) sem deriva. Ao fim de t, Yₜ = 50 e ΔYₜ = 8. As previsões de diferenças são 4 em t + 1 e 2 em t + 2, supondo inovações futuras de média condicional zero. Portanto, as previsões dos níveis são 50 + 4 = 54 e 50 + 4 + 2 = 56, respectivamente."
+      },
+      {
+        "titulo": "Previsões recursivas com AR, MA e passeio aleatório",
+        "texto": "No AR, use observações disponíveis e, para datas futuras, substitua pelas previsões já calculadas. Para AR(2) dado por Yₜ = 0,5Yₜ₋₁ + 0,2Yₜ₋₂ + εₜ, com Yₜ = 10 e Yₜ₋₁ = 8, a previsão em t + 1 é 6,6 e em t + 2 é 0,5 × 6,6 + 0,2 × 10 = 5,3. Para AR(1) estacionário de média μ, a previsão em h passos é μ + φʰ(Yₜ − μ) e converge a μ. Num MA(q), conserve inovações observadas ou estimadas até a origem e ponha as futuras em esperança zero. Por exemplo, num MA(2) com média 12, θ₂ = −0,2 e último resíduo 5, a previsão em t + 2 é 12 − 0,2 × 5 = 11. Num passeio aleatório com deriva c, a previsão é Yₜ + hc. O erro acumula h inovações futuras e tem variância hσ² se elas forem descorrelacionadas. Sob normalidade com variância conhecida, o intervalo central aproximado de 95 por cento usa previsão ± 1,96√(hσ²)."
+      },
+      {
+        "titulo": "Onde aparece a deriva",
+        "texto": "Em ΔYₜ = c + φΔYₜ₋₁ + εₜ com |φ| < 1, a diferença estacionária tem média c/(1 − φ). Se c = 1,2 e φ = 0,6, a variação média de longo prazo do nível é 3 por período. Confira sempre a parametrização do ajuste antes de ler um coeficiente do software como crescimento médio."
+      },
+      {
+        "titulo": "Armadilha na reconstrução",
+        "texto": "Prever uma diferença de 4 significa prever uma variação de 4 unidades em relação ao nível anterior. Para voltar ao nível, some as diferenças previstas ao último valor observado na ordem do tempo. Use a mesma lógica ao interpretar o erro na escala solicitada no exercício.\n\nSe ΔYₜ = εₜ + 0,4εₜ₋₁ e a última inovação estimada é 5, só o primeiro passo tem diferença prevista diferente de zero, igual a 0,4×5 = 2. Se o nível atual é 80, a previsão de nível é 82 em um, dois e três passos. O efeito nas diferenças desaparece após um passo e continua incorporado ao nível previsto."
+      },
+      {
+        "titulo": "Prática com verificação",
+        "texto": "Duas propostas para a mesma série são ARIMA(0,1,1) e ARIMA(0,1,0). O que a primeira acrescenta e quando vale mantê-la? Confira. Ela permite que o choque anterior ajude a prever a variação seguinte. A ordem adicional ganha respaldo se a primeira diferença mostrar esse padrão e o modelo melhorar os resíduos ou a previsão em uma comparação compatível."
+      },
+      {
+        "titulo": "Materiais da disciplina",
+        "texto": "BJR_2026.pdf apresenta a identificação de ARMA e ARIMA. O arquivo ex_teorico_18_05_26 (1).pdf inclui redução por fator comum e especificação depois do ajuste sazonal. A questão 3 da 2ª VA e o fim da 3ª VA antiga cobram a leitura da cauda da FAC de um ARMA(1,1)."
+      }
+    ]
+  },
+  {
+    "id": "sarima",
+    "titulo": "Sazonalidade, diferença sazonal e SARIMA",
+    "tempo": 30,
+    "revisao": {
+      "ideia": "Comparar a série com o período anterior e com a mesma época do ano responde a perguntas diferentes. O SARIMA separa a dinâmica regular da sazonal e exige evidência para decidir onde aplicar diferenças.",
+      "conceitos": [
+        {
+          "titulo": "Ler os picos na frequência certa",
+          "texto": "Em dados mensais com sazonalidade anual, as defasagens 12 e 24 comparam meses equivalentes de anos distintos. Em dados trimestrais, desempenham esse papel as defasagens 4 e 8. Use o calendário e a frequência da série para interpretar os picos."
+        },
+        {
+          "titulo": "Distinguir calendário de persistência sazonal",
+          "texto": "Um efeito de calendário estável pode ser representado com indicadores sazonais. Uma dependência sazonal que se dissipa pode ser representada com termos AR ou MA sazonais. Uma diferença sazonal é candidata quando há evidência de raiz unitária sazonal."
+        },
+        {
+          "titulo": "Ler a segunda ordem do SARIMA",
+          "texto": "P e Q descrevem, respectivamente, a dependência de observações e choques separados por períodos sazonais. D indica quantas diferenças em relação à mesma estação foram aplicadas. Uma série pode precisar de P ou Q mesmo com D igual a zero."
+        }
+      ],
+      "caso": {
+        "pergunta": "Depois de controlar a alta típica das vendas em dezembro, os desvios mensais estão estacionários. A FAC ainda decai nas defasagens anuais, e a FACP sazonal se concentra na primeira delas. Você acrescentaria uma diferença sazonal ou um termo sazonal ao modelo?",
+        "resposta": "O padrão favorece testar um AR sazonal de primeira ordem com D = 0. A dependência vem dos desvios na mesma época de anos anteriores e perde força. A diferença sazonal seria considerada se houvesse evidência de uma raiz sazonal. Compare os resíduos do candidato para verificar se a dependência anual foi absorvida."
+      },
+      "alerta": "A diferença sazonal já contém o fator da diferença regular. Avalie a série transformada antes de combinar as duas, pois uma diferença adicional pode ser excessiva."
+    },
+    "secoes": [
+      {
+        "titulo": "Descobrir a frequência",
+        "texto": "Uma série mensal com padrão anual tem período s = 12. Uma trimestral, s = 4. Examine gráficos por mês ou trimestre, contexto econômico e picos recorrentes em múltiplos de s. A regularidade das datas importa. Excluir uma observação e fechar a lacuna desloca todas as defasagens que atravessam a data ausente."
+      },
+      {
+        "titulo": "Distinguir tipos de sazonalidade",
+        "texto": "Com média sazonal determinística, dummies ou um ajuste sazonal podem remover um padrão que se repete aproximadamente. Com evidência de raiz sazonal, a diferença (1 − Lˢ)Yₜ = Yₜ − Yₜ₋ₛ é uma alternativa. Um processo também pode ser estacionário e ter dependência sazonal, que pode ser modelada com termos AR ou MA sazonais sem aplicar diferença sazonal."
+      },
+      {
+        "titulo": "Ler a notação SARIMA",
+        "texto": "SARIMA(p,d,q)(P,D,Q)ₛ separa ordens regulares e sazonais. A dinâmica regular usa potências de L e a sazonal usa potências de Lˢ. A parte das diferenças é (1 − L)ᵈ(1 − Lˢ)ᴰ. Em uma série mensal com uma diferença sazonal, um MA regular de primeira ordem e nenhum outro termo, a escrita é SARIMA(0,0,1)(0,1,0)₁₂."
+      },
+      {
+        "titulo": "Exemplo resolvido de estrutura multiplicativa",
+        "texto": "Considere uma série mensal estacionária Xₜ com (1 − 0,4L)(1 − 0,5L¹²)Xₜ = εₜ. Expanda o produto e isole Xₜ. O resultado é Xₜ = 0,4Xₜ₋₁ + 0,5Xₜ₋₁₂ − 0,2Xₜ₋₁₃ + εₜ. Existem dois parâmetros AR. O coeficiente na defasagem 13 é determinado pelo produto dos outros dois."
+      },
+      {
+        "titulo": "Exemplo resolvido de volta ao nível",
+        "texto": "Para mês t, suponha uma diferença regular e uma sazonal. A série de trabalho é Wₜ = Yₜ − Yₜ₋₁ − Yₜ₋₁₂ + Yₜ₋₁₃. Se a previsão de Wₜ for 3 e os níveis conhecidos forem Yₜ₋₁ = 136, Yₜ₋₁₂ = 128 e Yₜ₋₁₃ = 125, a previsão do nível é 3 + 136 + 128 − 125 = 142."
+      },
+      {
+        "titulo": "Armadilha de combinar diferenças",
+        "texto": "O polinômio de uma diferença sazonal já contém o fator (1 − L). Antes de combinar diferenças regulares e sazonais, veja o que cada transformação faz na série e no correlograma. Picos em múltiplos de s por si sós podem surgir com sazonalidade determinística ou com um AR sazonal estacionário.\n\nSe um ajuste para dados mensais já estacionarizados tem resíduos com FAC evidente nas defasagens 12, 24 e 36, inspecione a componente sazonal da FAC e da FACP e reestime candidatos com um termo sazonal. Isso responde diretamente à estrutura deixada pelo ajuste. Aumentar apenas a ordem regular ou aplicar automaticamente outra diferença não resolve a identificação."
+      },
+      {
+        "titulo": "Raízes e dependência nos múltiplos da estação",
+        "texto": "Em frequência trimestral, 1 − L⁴ = (1 − L)(1 + L)(1 + L²). Multiplicar ainda por (1 − L) cria uma raiz dupla em +1. Se for preciso anular somente uma raiz em −1, o fator 1 + L faz isso e deixa +1 intacto. Um AR sazonal estável de primeira ordem, Xₜ = ΦXₜ₋ₛ + εₜ com |Φ| < 1, dá ρ(s) = Φ e ρ(2s) = Φ². Para Φ = 0,6 e s = 4, obtemos ρ(4) = 0,6 e ρ(8) = 0,36, ainda que D = 0."
+      },
+      {
+        "titulo": "Como raciocinar nas questões com gráfico sazonal",
+        "texto": "Na 3ª VA antiga, compare a série de exportações com a recorrência dos picos no correlograma. Um conjunto de candidatos que considera só dinâmica regular pode deixar a estrutura sazonal sem tratamento. Verifique a frequência em vez de inferi-la apenas pela aparência do gráfico. Depois escolha entre representar um padrão determinístico, ajustar a série sazonalmente ou especificar uma dinâmica estocástica sazonal. Se, depois do ajuste sazonal, houver evidência de raiz unitária regular, aplique uma diferença regular, confirme a estacionariedade e só então leia p e q na série transformada. Essa última decisão também aparece na questão 12 da 2ª VA."
+      },
+      {
+        "titulo": "Prática com verificação",
+        "texto": "Em uma série trimestral estacionária, o desvio atual carrega apenas o choque do trimestre corrente e o choque do mesmo trimestre do ano anterior. Como traduzir a descrição para a ordem sazonal? Confira. Há um termo MA sazonal, porque a relação se dá entre choques separados por quatro trimestres. A ordem sazonal é (0,0,1)₄."
+      },
+      {
+        "titulo": "Materiais da disciplina",
+        "texto": "BJR_2026.pdf trata da identificação de dinâmicas estocásticas. Os arquivos ex_pratico_18_05_26 (1).pdf e ex_teorico_18_05_26 (1).pdf abordam a sazonalidade nas etapas de identificação. ajuste_saz_ibge.pdf descreve o tratamento sazonal de séries econômicas."
+      }
+    ]
+  },
+  {
+    "id": "box-jenkins",
+    "titulo": "Box–Jenkins da identificação à estimação",
+    "tempo": 40,
+    "revisao": {
+      "ideia": "Box–Jenkins é um ciclo. Identifique candidatos, estime-os e use o diagnóstico para decidir se a especificação precisa mudar antes de passar à previsão.",
+      "conceitos": [
+        {
+          "titulo": "O papel de cada etapa",
+          "texto": "Na identificação, defina a transformação e proponha ordens compatíveis com os correlogramas. Na estimação, ajuste os coeficientes de cada candidato. No diagnóstico, busque padrões residuais que indiquem dinâmica que ainda pode ser modelada."
+        },
+        {
+          "titulo": "Por que AR e MA exigem tratamentos diferentes",
+          "texto": "Num AR puro, os valores passados são observáveis e podem entrar como regressores em mínimos quadrados condicionais. Num MA, as inovações passadas são latentes. Na estimação condicional, elas são reconstruídas recursivamente para cada parâmetro candidato, e a inicialização afeta essa recursão."
+        },
+        {
+          "titulo": "Como conciliar ajuste, diagnóstico e previsão",
+          "texto": "AIC e BIC comparam ajuste e complexidade entre candidatos compatíveis. Examine também se os resíduos ainda são autocorrelacionados. Quando o objetivo é prever, compare os modelos em observações reservadas e nos mesmos horizontes."
+        }
+      ],
+      "caso": {
+        "pergunta": "Dois modelos para vendas mensais convergiram na mesma amostra. O ARIMA com menor AIC deixa picos residuais nas defasagens 12 e 24 e o Ljung–Box indica autocorrelação. Um SARIMA ligeiramente mais complexo deixa resíduos sem evidência de autocorrelação. Qual encaminhamento o método sugere?",
+        "resposta": "Os picos apontam uma dinâmica anual que o ARIMA deixou nos resíduos. O SARIMA pode seguir para os demais diagnósticos e para a avaliação de previsão em horizontes iguais. Se for revisitar o ARIMA, use a frequência dos picos para testar um ajuste sazonal. O menor AIC sozinho não demonstra adequação dos resíduos."
+      },
+      "alerta": "Convergência diz respeito à otimização. Para avaliar o modelo, examine suas raízes, os padrões nos resíduos e o desempenho no objetivo de previsão."
+    },
+    "secoes": [
+      {
+        "titulo": "Seguir a ordem e voltar quando precisar",
+        "texto": "A sequência é identificação, estimação e diagnóstico, seguindo para previsão quando o ajuste é aceitável. Na identificação, examine a escala, as datas, os testes de raiz e a sazonalidade. Proponha ordens pequenas com FAC e FACP. Na estimação, ajuste candidatos sobre dados comparáveis. No diagnóstico, veja se ainda há estrutura útil nos resíduos. Quando houver autocorrelação residual, volte às ordens e à especificação."
+      },
+      {
+        "titulo": "Estimar um AR por mínimos quadrados condicionais",
+        "texto": "Para AR(p) puro, os regressores são valores da própria série observados em datas passadas. Com 100 valores em um AR(2), condicione em Y₁ e Y₂ e use Y₃ até Y₁₀₀ como respostas, num total de 98 equações. Calcule cada resíduo como valor observado menos valor ajustado pelos regressores e minimize a soma dos seus quadrados.\n\nNum AR(1) com intercepto c, o resíduo na data t é eₜ = yₜ − c − φyₜ₋₁. Se yₜ₋₁ = 10, yₜ = 8 e c = 1, trocar φ de 0,5 para 0,4 muda a previsão de 6 para 5 e o resíduo de 2 para 3. Para comparar candidatos, compare a soma de quadrados sobre as mesmas datas."
+      },
+      {
+        "titulo": "Estimar quando há MA",
+        "texto": "Os erros passados no MA são latentes. Na soma de quadrados condicional, escolha condições iniciais e gere erros recursivamente para cada parâmetro candidato. Para Yₜ = εₜ + θεₜ₋₁ com média zero, a recursão é eₜ = Yₜ − θeₜ₋₁. Mudar θ altera até os resíduos usados em períodos posteriores. O valor escolhido minimiza a soma calculada sobre essa trajetória."
+      },
+      {
+        "titulo": "Exemplo resolvido de estimação condicional",
+        "texto": "Para Y₁ = 2, Y₂ = 1 e Y₃ = 0, fixe e₀ = 0. Com θ = 0,5, obtemos e₁ = 2, e₂ = 1 − 0,5 × 2 = 0 e e₃ = 0. A soma de quadrados é 4. Com θ = −0,5, os resíduos passam a 2, 2 e 1, e a soma é 9. Entre os dois valores testados, θ = 0,5 se ajusta melhor sob essa regra. Para encontrar o mínimo do ajuste é preciso examinar o espaço de parâmetros."
+      },
+      {
+        "titulo": "Verossimilhança e valores iniciais",
+        "texto": "A máxima verossimilhança escolhe parâmetros que maximizam a densidade conjunta das observações sob as hipóteses do modelo. A forma gaussiana usa inovações normais. A verossimilhança exata de um AR estacionário também inclui a distribuição das primeiras observações. Na forma condicional, essas observações podem ser tratadas como dadas. Para um MA ajustado por soma de quadrados condicional, o exercício pode fixar as inovações pré-amostrais em zero. Para iniciar a busca pelos parâmetros, o roteiro de estimação da disciplina usa FAC e FACP amostrais como ajuda para obter valores aproximados. Depois do ajuste, confira convergência, raízes, sinais e erros padrão."
+      },
+      {
+        "titulo": "Como ler a saída de estimação da lista da 2ª VA",
+        "texto": "Na saída fotografada, o ARIMA(1,1,1) tem ar1 = 0,1876 e ma1 = −0,7037. Na convenção aditiva do termo MA exibido, isso dá ΔYₜ = 0,1876ΔYₜ₋₁ + εₜ − 0,7037εₜ₋₁. O coeficiente AR descreve uma relação com a mudança anterior do nível. Com os erros padrão 0,0858 e 0,0580, as estatísticas z ficam em aproximadamente 2,19 e −12,13. A ordem (1,1,1) identifica a estrutura, enquanto as opções e o procedimento do ajuste identificam o estimador."
+      },
+      {
+        "titulo": "Exemplo resolvido de seleção e diagnóstico",
+        "texto": "Temos dois candidatos estimados sobre as mesmas observações. O ARIMA A tem AIC 220 e p = 0,004 no Ljung–Box. O B tem AIC 222 e p = 0,36. A 5 por cento, o teste indica autocorrelação residual em A e não fornece evidência dela em B. A diferença de AIC é pequena. B merece seguir para os demais diagnósticos e a comparação preditiva, enquanto A exige investigar a dependência que sobrou."
+      },
+      {
+        "titulo": "Armadilhas da comparação",
+        "texto": "Compare critérios de informação em ajustes com amostra, escala da resposta e definição de verossimilhança compatíveis. Para a soma de quadrados condicional de um AR(1) e um AR(3), calcule as duas sobre datas comuns a partir de t = 4. Se o indicador muda de unidade e Zₜ = aYₜ, multiplique o intercepto e as inovações por a e preserve os coeficientes AR. Compare desempenhos de previsão em datas e horizontes iguais."
+      },
+      {
+        "titulo": "A variância estimada e a observação inicial pela MV",
+        "texto": "Para n inovações gaussianas condicionais e soma de quadrados S, a log-verossimilhança como função de σ² contém −(n/2)log(σ²) − S/(2σ²). Diferencie e iguale a zero para obter σ² estimada por S/n. Com S = 200 e n = 80, resulta 2,5. Na verossimilhança gaussiana exata de um AR(1) estacionário, a observação inicial tem média μ e variância σ²/(1 − φ²). A forma conhecida como CSS–ML usa a soma de quadrados condicional para iniciar a otimização por máxima verossimilhança. A inicialização muda de acordo com o procedimento adotado."
+      },
+      {
+        "titulo": "Prática com verificação",
+        "texto": "Dois ajustes do mesmo MA(1), com os mesmos dados e método, começaram de pontos diferentes. Um convergiu com verossimilhança maior e o outro terminou com aviso. O que priorizar e o que ainda verificar? Confira. Inspecione primeiro a solução convergente de maior verossimilhança. Confira a invertibilidade, a estabilidade do resultado em novas inicializações e a dependência residual antes de considerar o ajuste adequado."
+      },
+      {
+        "titulo": "Materiais da disciplina",
+        "texto": "Estimativa_2025.pdf apresenta MQO para AR, otimização condicional e máxima verossimilhança. BJR_2026.pdf organiza as etapas do método. Diagnosticos_2026.pptx e PE_Diag_2026.pdf apresentam as verificações posteriores."
+      }
+    ]
+  }
+]

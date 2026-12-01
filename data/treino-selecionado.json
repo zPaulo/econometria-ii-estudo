@@ -1,0 +1,605 @@
+[
+  {
+    "id": "treino-grafico-reta-conceitual",
+    "tema": "Extrapolação",
+    "pergunta": "No gráfico, compare o segundo ponto observado com a reta. Como interpretar o desvio e o trecho projetado após o fim da amostra?",
+    "alternativas": [
+      "O resíduo do período 2 é positivo. O trecho à direita é uma extrapolação condicionada à continuidade da tendência.",
+      "O resíduo do período 2 é negativo. O trecho à direita comprova que a tendência continuou.",
+      "O resíduo é nulo porque a reta vem de mínimos quadrados. O trecho à direita representa valores observados.",
+      "O resíduo é positivo. O trecho à direita mostra que a taxa futura é conhecida com certeza."
+    ],
+    "correta": 0,
+    "explicacao": "No período 2, o ponto observado está acima da reta, portanto observado menos ajustado é positivo. Após o limite da amostra, há projeções. Elas dependem de a trajetória estimada continuar plausível.",
+    "figure": "practice-trend",
+    "fonte": "Treino revisado de leitura de gráfico",
+    "lesson": "fund-tendencia"
+  },
+  {
+    "id": "nova-a-003",
+    "tema": "Extrapolação",
+    "pergunta": "Uma tendência quadrática ajustada é Ŷₜ = 100 + 2t + 0,5t². Qual é o aumento ajustado de t = 4 para t = 5?",
+    "alternativas": [
+      "2 unidades.",
+      "6 unidades.",
+      "4,5 unidades.",
+      "6,5 unidades."
+    ],
+    "correta": 3,
+    "explicacao": "A diferença vale 2(5−4) + 0,5(25−16) = 6,5. Em uma tendência quadrática, o aumento entre períodos varia com t.",
+    "fonte": "Int_extsimples.pdf — tendências polinomiais",
+    "lesson": "fund-tendencia"
+  },
+  {
+    "id": "nova-a-004",
+    "tema": "Extrapolação",
+    "pergunta": "Uma curva LOESS acompanha bem as vendas mensais observadas e muda de direção perto do fim da amostra. Para estimar vendas dois anos além da última observação, o que mais merece atenção?",
+    "alternativas": [
+      "A curva deve manter a inclinação do maior trecho observado porque LOESS impõe uma reta global.",
+      "O bom ajuste no fim da amostra garante que a inversão da tendência continua por dois anos.",
+      "Fora do intervalo observado, a curva carece de vizinhos para sustentar o ajuste local. É preciso uma especificação de previsão e avaliação por horizonte.",
+      "A janela local de LOESS equivale a uma estimativa de sazonalidade mensal para qualquer data futura."
+    ],
+    "correta": 2,
+    "explicacao": "O ajuste LOESS usa pontos próximos na amostra. O desempenho dentro desse intervalo oferece pouca evidência sobre a continuação da curva muito além dele.",
+    "fonte": "Int_extsimples.pdf — ajuste local LOESS",
+    "lesson": "fund-tendencia"
+  },
+  {
+    "id": "nova-a-006",
+    "tema": "Dummies",
+    "pergunta": "Em Ŷₜ = a + bt + cDₜ + d(t − 8)Dₜ, Dₜ ativa a partir de t = 8. Foram estimados c = −5 e d = 2. Quanto a reta nova fica acima ou abaixo da reta antiga prolongada em t = 11?",
+    "alternativas": [
+      "5 unidades abaixo.",
+      "1 unidade acima.",
+      "6 unidades acima.",
+      "17 unidades acima."
+    ],
+    "correta": 1,
+    "explicacao": "O desnível em t = 11 é c + d(11−8) = −5 + 6 = 1. O salto na quebra e a inclinação posterior contribuem para essa diferença.",
+    "fonte": "binarias_2026.pdf — mudança de intercepto e de inclinação",
+    "lesson": "fund-dummies"
+  },
+  {
+    "id": "nova-a-007",
+    "tema": "Dummies",
+    "pergunta": "Em uma regressão com janeiro como mês de referência, março tem coeficiente 4 e julho tem coeficiente −3. Se julho virar o mês de referência, qual passa a ser o coeficiente de março?",
+    "alternativas": [
+      "7.",
+      "1.",
+      "4.",
+      "−7."
+    ],
+    "correta": 0,
+    "explicacao": "A diferença março–julho é 4 − (−3) = 7. A troca da categoria de referência altera a leitura dos coeficientes, preservando os valores ajustados.",
+    "fonte": "binarias_2026.pdf — variáveis binárias e categorias de referência",
+    "lesson": "fund-dummies"
+  },
+  {
+    "id": "comp-032",
+    "tema": "Extrapolação",
+    "pergunta": "Uma greve interrompe as vendas durante um único mês. Após esse mês, a série volta à trajetória anterior. Que variável binária representa diretamente o efeito temporário na regressão?",
+    "alternativas": [
+      "Um degrau igual a 1 no mês da greve e em todos os seguintes.",
+      "Uma interação da tendência com um degrau iniciado na greve.",
+      "Um pulso igual a 1 apenas no mês da greve.",
+      "Uma dummy igual a 1 todo ano no mês de calendário da greve."
+    ],
+    "correta": 2,
+    "explicacao": "A variável de pulso isola o mês afetado. Um degrau representaria uma mudança persistente de nível e uma dummy sazonal repetiria o efeito a cada ano.",
+    "fonte": "binarias_2026.pdf, uso de variáveis binárias. Hyndman e Athanasopoulos (2021), variáveis de intervenção — https://otexts.com/fpp3/regression.html",
+    "lesson": "fund-dummies"
+  },
+  {
+    "id": "comp-021",
+    "tema": "Decomposição",
+    "pergunta": "Uma série mensal é estritamente positiva e a amplitude sazonal cresce aproximadamente em proporção ao nível. Como usar STL aditiva para representar uma decomposição multiplicativa na escala original?",
+    "alternativas": [
+      "Aplicar STL aos níveis e multiplicar diretamente os componentes aditivos estimados.",
+      "Aplicar STL ao logaritmo da série e exponenciar os componentes para a escala original.",
+      "Aplicar STL às primeiras diferenças e somar a elas os níveis originais.",
+      "Centralizar a série pela média e trocar o sinal da componente sazonal."
+    ],
+    "correta": 1,
+    "explicacao": "O logaritmo transforma um produto em soma. Ao decompor log(Y) de forma aditiva e exponenciar os componentes, obtém-se um produto na escala original.",
+    "fonte": "Ex_teorico_18_05_26 (1).pdf, questão 3. Hyndman e Athanasopoulos (2021), seção 3.6 — https://otexts.com/fpp3/decomposition.html",
+    "lesson": "fund-decomposicao"
+  },
+  {
+    "id": "nova-a-025",
+    "tema": "Suavização",
+    "pergunta": "Num Holt–Winters com sazonalidade explícita, o parâmetro de suavização sazonal γ está muito próximo de zero. Mantidos os demais parâmetros, como o padrão sazonal reage às novas observações?",
+    "alternativas": [
+      "Muda quase integralmente a cada atualização, pois as novas observações dominam o componente sazonal.",
+      "Some imediatamente da previsão, mesmo com fatores sazonais iniciais diferentes do valor neutro.",
+      "Passa do tipo aditivo ao multiplicativo conforme a amplitude aumenta.",
+      "Muda pouco a cada atualização e permanece próximo do perfil sazonal já estimado."
+    ],
+    "correta": 3,
+    "explicacao": "Um γ pequeno dá peso baixo à nova informação na atualização do estado sazonal. Os fatores existentes podem continuar influenciando as previsões.",
+    "fonte": "sel_2026.pdf — atualização dos fatores de Holt–Winters",
+    "lesson": "fund-winters-ets"
+  },
+  {
+    "id": "nova-a-024",
+    "tema": "Suavização",
+    "pergunta": "Na notação ETS(E,T,S), um ajuste foi classificado como ETS(A,Ad,M). Como interpretar seus três componentes?",
+    "alternativas": [
+      "Erro aditivo, tendência aditiva sem amortecimento e sazonalidade multiplicativa.",
+      "Erro aditivo amortecido, tendência multiplicativa e sazonalidade aditiva.",
+      "Erro multiplicativo, tendência ausente e sazonalidade aditiva.",
+      "Erro aditivo, tendência aditiva amortecida e sazonalidade multiplicativa."
+    ],
+    "correta": 3,
+    "explicacao": "A, Ad e M nomeiam, na ordem, o tipo de erro, a dinâmica da tendência e a forma da sazonalidade. Ad indica tendência aditiva amortecida.",
+    "fonte": "sel_2026.pdf — notação ETS",
+    "lesson": "fund-winters-ets"
+  },
+  {
+    "id": "nova-a-026",
+    "tema": "Suavização",
+    "pergunta": "Em um ETS com erro multiplicativo, a inovação tem variância condicional constante σ². Se a previsão pontual passa de 50 para 100, por qual fator muda o desvio padrão condicional do erro em unidades da série?",
+    "alternativas": [
+      "Por um fator de 4.",
+      "Por um fator de 1.",
+      "Por um fator de 2.",
+      "Por um fator de 1/2."
+    ],
+    "correta": 2,
+    "explicacao": "O erro em unidades da série é a inovação vezes a previsão. Dobrar a previsão dobra o desvio padrão e quadruplica a variância desse erro.",
+    "fonte": "sel_2026.pdf — modelo ETS com erro multiplicativo",
+    "lesson": "fund-winters-ets"
+  },
+  {
+    "id": "nova-a-029",
+    "tema": "Processos estocásticos",
+    "pergunta": "Considere inovações εₜ independentes N(0,1) e Xₜ = εₜεₜ₋₁. Cov(Xₜ,Xₜ₋₁) = 0, mas E[Xₜ²Xₜ₋₁²] = 3 e E[Xₜ²]E[Xₜ₋₁²] = 1. O que essas informações mostram?",
+    "alternativas": [
+      "Xₜ e Xₜ₋₁ são não correlacionados e dependentes.",
+      "Xₜ e Xₜ₋₁ são independentes porque a autocovariância é zero.",
+      "A divisão por 3 tornaria Xₜ e Xₜ₋₁ independentes.",
+      "A covariância entre Xₜ e Xₜ₋₁ é igual a 2."
+    ],
+    "correta": 0,
+    "explicacao": "A covariância de nível é zero, mas a covariância dos quadrados é 3−1 = 2. Independência dos níveis exigiria independência de seus quadrados.",
+    "fonte": "Proc_estoc_2026.pdf — erros não correlacionados e propriedades do ruído branco",
+    "lesson": "processos-estocasticos"
+  },
+  {
+    "id": "nova-a-040",
+    "tema": "Processos estocásticos",
+    "pergunta": "Considere o passeio aleatório sem deriva Yₜ = ∑ᵗᵢ₌₁ εᵢ, com inovações independentes de média zero e variância 4. Qual é a covariância entre Y₂ e Y₅?",
+    "alternativas": [
+      "20.",
+      "0.",
+      "12.",
+      "8."
+    ],
+    "correta": 3,
+    "explicacao": "Y₂ e Y₅ compartilham ε₁ e ε₂. Cada inovação compartilhada contribui com sua variância 4, e as demais covariâncias são zero por independência.",
+    "fonte": "Proc_estoc_2026.pdf — passeio aleatório e autocovariância",
+    "lesson": "processos-estocasticos"
+  },
+  {
+    "id": "extra-007",
+    "tema": "Identificação ARIMA",
+    "pergunta": "O ADF com constante não rejeita raiz unitária em nível, enquanto o KPSS de nível rejeita estacionariedade. Na primeira diferença, o ADF rejeita e o KPSS não rejeita. Qual valor de d é mais compatível com esses resultados?",
+    "alternativas": [
+      "d = 0",
+      "d = 1",
+      "d = 2",
+      "d = 3"
+    ],
+    "correta": 1,
+    "explicacao": "Em nível, os dois resultados apontam na direção da não estacionariedade. Na primeira diferença, eles são compatíveis com estacionariedade, o que sustenta testar um modelo com d = 1.",
+    "fonte": "T_RU_2026_2.pdf, pp. 3 e 7",
+    "lesson": "raiz-unitaria"
+  },
+  {
+    "id": "comp-029",
+    "tema": "Raiz unitária",
+    "pergunta": "Para uma série em nível, o ADF com constante rejeita raiz unitária a 5% e o KPSS de nível também rejeita estacionariedade a 5%. O que fazer com esse par de resultados?",
+    "alternativas": [
+      "Concluir que a série é I(1), pois o KPSS rejeitou a estacionariedade.",
+      "Investigar a discrepância, avaliando a especificação dos testes, quebras da série e sensibilidade de defasagens.",
+      "Concluir que a série é I(0), pois o ADF rejeitou raiz unitária.",
+      "Aceitar que a série é I(2), pois ambos os testes rejeitaram suas hipóteses nulas."
+    ],
+    "correta": 1,
+    "explicacao": "Os testes tratam hipóteses nulas diferentes e podem gerar evidência conflitante. O diagnóstico deve levar em conta o gráfico, a escolha de componentes determinísticos, o ajuste das defasagens e possíveis quebras estruturais.",
+    "fonte": "T_RU_2026_2.pdf, discussão dos testes de raiz unitária e do KPSS. ex_teorico_18_05_26 (1).pdf, questões 6, 7 e 10.",
+    "lesson": "raiz-unitaria"
+  },
+  {
+    "id": "nova-b-021",
+    "tema": "Raiz unitária",
+    "pergunta": "Escreva o AR(2) yₜ = 0,9yₜ₋₁ + 0,1yₜ₋₂ + εₜ como Δyₜ = δyₜ₋₁ + γΔyₜ₋₁ + εₜ. Qual é (δ, γ)?",
+    "alternativas": [
+      "(0, −0,1)",
+      "(1, 0,1)",
+      "(−0,1, 0,9)",
+      "(0, 0,1)"
+    ],
+    "correta": 0,
+    "explicacao": "Substituir yₜ₋₂ = yₜ₋₁ − Δyₜ₋₁ e subtrair yₜ₋₁ dá δ = 0,9 + 0,1 − 1 = 0 e γ = −0,1. δ = 0 corresponde à raiz regular no AR original.",
+    "fonte": "T_RU_2026_2.pdf | BJR_2026.pdf",
+    "lesson": "raiz-unitaria"
+  },
+  {
+    "id": "extra-009",
+    "tema": "Identificação ARIMA",
+    "pergunta": "Considere yₜ = εₜ + 0,5εₜ₋₁, com inovações de ruído branco. Qual é a FAC teórica na defasagem 1?",
+    "alternativas": [
+      "0,5",
+      "0,25",
+      "0,4",
+      "0,8"
+    ],
+    "correta": 2,
+    "explicacao": "Para MA(1) escrito com sinal positivo, ρ(1) = θ/(1 + θ²). Nesse caso, 0,5/1,25 = 0,4.",
+    "fonte": "BJR_2026.pdf, pp. 4 e 5",
+    "lesson": "ar-ma"
+  },
+  {
+    "id": "nova-b-001",
+    "tema": "Identificação AR",
+    "pergunta": "Para um AR(2) estacionário, as autocorrelações teóricas são ρ(1) = 0,4 e ρ(2) = 0,3. Qual par (φ₁, φ₂) satisfaz as equações de Yule–Walker ρ(1) = φ₁ + φ₂ρ(1) e ρ(2) = φ₁ρ(1) + φ₂?",
+    "alternativas": [
+      "(1/3, 1/6)",
+      "(0,4, 0,3)",
+      "(0,52, −0,3)",
+      "(1/6, 1/3)"
+    ],
+    "correta": 0,
+    "explicacao": "Subtraindo ρ(1)² da segunda equação após substituir φ₁ = ρ(1)(1 − φ₂), resulta φ₂ = (0,30 − 0,16)/(1 − 0,16) = 1/6. Então φ₁ = 0,4(5/6) = 1/3.",
+    "fonte": "BJR_2026.pdf",
+    "lesson": "ar-ma"
+  },
+  {
+    "id": "prep-ma-roots-interp",
+    "tema": "Invertibilidade de MA",
+    "pergunta": "Em um MA(2) com inovações de ruído branco, uma raiz do polinômio MA foi localizada dentro do círculo unitário, e a outra fora. Qual conclusão separa a propriedade da série da propriedade da representação?",
+    "alternativas": [
+      "A série é fracamente estacionária, mas a representação não é invertível.",
+      "A raiz interna elimina estacionariedade, mas mantém invertibilidade.",
+      "O processo é estacionário e invertível, pois basta uma raiz externa.",
+      "A raiz interna exige aplicar uma diferença regular ao nível."
+    ],
+    "correta": 0,
+    "explicacao": "Como combinação finita de um ruído branco, a série é fracamente estacionária. A invertibilidade exige todas as raízes MA fora do círculo unitário. A raiz interna viola essa condição sem implicar raiz unitária na série.",
+    "fonte": "BJR_2026.pdf",
+    "lesson": "ar-ma"
+  },
+  {
+    "id": "prep-arima-scale-interpret",
+    "tema": "Identificação ARIMA",
+    "pergunta": "Um índice de preços tem raiz unitária em nível, e a primeira diferença foi considerada estacionária. O modelo ajustado à diferença contém um lag autorregressivo e um lag de inovação. O que o modelo descreve diretamente?",
+    "alternativas": [
+      "A dinâmica do nível já estacionário, porque os termos de inovação removem a raiz unitária.",
+      "Uma dinâmica ARMA sobre a variação; a ordem de integração do nível permanece uma.",
+      "Uma dinâmica apenas sazonal, pois a primeira diferença corresponde à mesma data do ano anterior.",
+      "Uma dinâmica de crescimento percentual exato, mesmo sem transformar o nível em logaritmo."
+    ],
+    "correta": 1,
+    "explicacao": "A ordem de integração pertence ao nível. A parte ARMA é aplicada à variável que ficou estacionária depois da primeira diferença. Sem logaritmo, a diferença é uma variação em unidades do índice.",
+    "fonte": "BJR_2026.pdf, pp. 3, 6 e 7",
+    "lesson": "arma-arima"
+  },
+  {
+    "id": "prep-arma-common-factor-interpret",
+    "tema": "ARIMA",
+    "pergunta": "No ajuste da primeira diferença, os polinômios AR e MA compartilham um fator que pode ser cancelado. A especificação reduzida tem apenas um termo AR. Como interpretar essa simplificação?",
+    "alternativas": [
+      "O cancelamento remove também a diferença regular, porque reduzir a parte dinâmica torna o nível estacionário.",
+      "O modelo reduzido passa a usar apenas uma inovação defasada, pois se retirou o componente AR.",
+      "A parte dinâmica fica mais parcimoniosa, e a necessidade da diferença regular deve continuar sendo avaliada separadamente.",
+      "O cancelamento deixa o modelo saturado e permite escolher a maior ordem disponível."
+    ],
+    "correta": 2,
+    "explicacao": "O fator comum estava entre os polinômios da dinâmica ARMA. Cancelá-lo reduz a representação dessa dinâmica. A transformação que tornou a série estacionária tem outro papel e não desaparece por esse motivo.",
+    "fonte": "ex_teorico_18_05_26 (1).pdf, questões 13–15.",
+    "lesson": "arma-arima"
+  },
+  {
+    "id": "extra-035",
+    "tema": "Previsão ARIMA",
+    "pergunta": "No ARIMA(0,1,1) sem deriva, Δyₜ = εₜ + 0,5εₜ₋₁. Se yₜ = 100, o último resíduo estimado é 4 e as inovações futuras têm média condicional zero, qual a previsão em nível para t + 3?",
+    "alternativas": [
+      "102",
+      "100",
+      "104",
+      "106"
+    ],
+    "correta": 0,
+    "explicacao": "A primeira diferença prevista para t + 1 é 0,5 × 4 = 2. As diferenças previstas para t + 2 e t + 3 são zero. Assim, a previsão em nível é 100 + 2 = 102.",
+    "fonte": "BJR_2026.pdf, pp. 2, 3 e 6",
+    "lesson": "arma-arima"
+  },
+  {
+    "id": "treino-grafico-saz",
+    "tema": "Sazonalidade",
+    "pergunta": "A FAC ilustrada pertence a uma série trimestral em nível. Qual diagnóstico inicial é sustentado pelas defasagens que excedem a banda?",
+    "alternativas": [
+      "Há dependência compatível com período anual. O gráfico sozinho não fixa a ordem da diferença sazonal.",
+      "Os lags mostram sazonalidade mensal e exigem m = 12.",
+      "A barra do lag 4 fixa q = 4 sem precisar ler a FACP.",
+      "A repetição dos picos prova que D = 1 e d = 0."
+    ],
+    "correta": 0,
+    "explicacao": "As barras em 4, 8 e 12 formam múltiplos de quatro trimestres. Isso aponta para dependência anual. Para decidir D, avalie a persistência sazonal e como se comporta a série transformada.",
+    "figure": "practice-sarima",
+    "fonte": "Treino revisado de leitura de gráfico",
+    "lesson": "sarima"
+  },
+  {
+    "id": "prep-sarima-seasonal-transform",
+    "tema": "Identificação ARIMA",
+    "pergunta": "Após aplicar uma diferença sazonal a vendas mensais, o padrão anual persistente diminuiu. Ainda há evidência de raiz unitária regular na série transformada. Qual procedimento preserva a distinção entre as duas fontes de não estacionariedade?",
+    "alternativas": [
+      "Adicionar uma diferença regular se a evidência persistir e voltar a examinar a série antes de decidir as ordens AR e MA.",
+      "Uma diferença sazonal sempre substitui todas as diferenças regulares necessárias. Basta estimar o modelo.",
+      "Aumentar o período sazonal para que o operador retire simultaneamente a raiz regular e toda dinâmica de curto prazo.",
+      "Fixar um MA sazonal sem transformar a série, pois a ordem MA corrige qualquer raiz unitária restante."
+    ],
+    "correta": 0,
+    "explicacao": "A diferença sazonal compara o mesmo mês de anos diferentes e a regular compara meses adjacentes da série resultante. A decisão de combinar as duas deve ser verificada pelos testes e diagnósticos na série transformada.",
+    "fonte": "BJR_2026.pdf, pp. 6 e 7",
+    "lesson": "sarima"
+  },
+  {
+    "id": "nova-b-014",
+    "tema": "Identificação SARIMA",
+    "pergunta": "Para uma série trimestral, (1 − 0,6L⁴)yₜ = εₜ, com ruído branco de variância positiva. Qual par da FAC teórica é compatível com a solução causal?",
+    "alternativas": [
+      "ρ(4) = 0,6⁴ e ρ(8) = 0,6⁸.",
+      "ρ(4) = 0,6 e ρ(8) = 0,36.",
+      "ρ(4) = 0,6 e ρ(8) = 0.",
+      "ρ(4) = 0,36 e ρ(8) = 0,6."
+    ],
+    "correta": 1,
+    "explicacao": "O AR sazonal conecta o mesmo trimestre de anos consecutivos. A FAC recorre por multiplicação de 0,6 a cada quatro períodos, resultando 0,6 em 4 e 0,6² em 8.",
+    "fonte": "BJR_2026.pdf | ex_pratico_18_05_26 (1).pdf",
+    "lesson": "sarima"
+  },
+  {
+    "id": "comp-024",
+    "tema": "Sazonalidade",
+    "pergunta": "Ao fim de outubro, um SARIMA prevê para novembro o valor 3 na escala com uma diferença sazonal de período 12 e uma diferença regular. O nível de outubro deste ano foi 136. No ano passado, os níveis foram 125 em outubro e 128 em novembro. Qual é o nível previsto para novembro deste ano?",
+    "alternativas": [
+      "139",
+      "131",
+      "142",
+      "136"
+    ],
+    "correta": 2,
+    "explicacao": "A última diferença sazonal observada é 136 − 125 = 11. A previsão de 3 para sua variação eleva a diferença sazonal prevista a 14. Somando o nível de referência do ano anterior, obtém-se 128 + 14 = 142.",
+    "fonte": "ex_pratico_18_05_26 (1).pdf, diagnóstico e tratamento da sazonalidade. Hyndman e Athanasopoulos (2021), seção 9.1 — https://otexts.com/fpp3/arima.html",
+    "lesson": "sarima"
+  },
+  {
+    "id": "extra-016",
+    "tema": "Estimação ARIMA",
+    "pergunta": "No ajuste de um MA(1) por soma de quadrados condicional, por que os resíduos precisam ser recalculados quando θ muda?",
+    "alternativas": [
+      "A inovação estimada em cada data depende de θ e da inovação anterior calculada.",
+      "O coeficiente θ muda os valores originais já observados.",
+      "A média móvel usa automaticamente uma amostra nova em cada iteração.",
+      "A hipótese de inovação média zero obriga a substituir todos os resíduos passados por zero."
+    ],
+    "correta": 0,
+    "explicacao": "As inovações passadas entram no próprio modelo e são obtidas recursivamente a partir dos parâmetros. Um novo valor de θ produz uma nova sequência de resíduos.",
+    "fonte": "Estimativa_2025.pdf, pp. 5 a 8",
+    "lesson": "box-jenkins"
+  },
+  {
+    "id": "nova-b-033",
+    "tema": "Estimação ARIMA",
+    "pergunta": "Você pretende comparar CSS de AR(1) e AR(3) usando diretamente as respectivas somas de quadrados. Cada modelo começa na primeira data em que todas as suas defasagens estão disponíveis. Qual ajuste é necessário para tornar a comparação dos erros amostrais comparável?",
+    "alternativas": [
+      "Avaliar os dois em um intervalo comum, começando em t = 4, e considerar a diferença de complexidade na seleção.",
+      "Manter os intervalos diferentes porque a soma de quadrados é invariante ao número de erros.",
+      "Dividir a soma de cada modelo pelo número da sua ordem p, independentemente das datas.",
+      "Forçar o AR(3) a prever t = 2 substituindo todas as defasagens faltantes por y₂."
+    ],
+    "correta": 0,
+    "explicacao": "O AR(1) gera sua primeira equação em t = 2 e o AR(3), em t = 4. Uma soma menor pode refletir menos datas avaliadas. Usar o mesmo conjunto de datas remove essa diferença antes de tratar a complexidade dos modelos.",
+    "fonte": "Estimativa_2025.pdf | BJR_2026.pdf",
+    "lesson": "box-jenkins"
+  },
+  {
+    "id": "treino-grafico-res",
+    "tema": "Diagnóstico residual",
+    "pergunta": "A banda pontual é ±0,196. Qual leitura do gráfico orienta o próximo diagnóstico?",
+    "alternativas": [
+      "A barra do lag 3 ultrapassa a banda inferior e identifica um MA(3).",
+      "O lag 4 excede a banda positiva. Vale avaliar conjuntamente os lags relevantes.",
+      "Somente a barra do lag 2 excede a banda.",
+      "A barra fora da banda implica rejeição de normalidade."
+    ],
+    "correta": 1,
+    "explicacao": "A barra do lag 4 é 0,29, acima de 0,196. A banda é individual. Um teste Ljung–Box usa as autocorrelações em conjunto. O gráfico não é teste de normalidade.",
+    "figure": "practice-residual",
+    "fonte": "Treino revisado de leitura de gráfico",
+    "lesson": "diagnosticos-residuos"
+  },
+  {
+    "id": "comp-016",
+    "tema": "Diagnóstico",
+    "pergunta": "Após ajustar um ARMA(2,1), você executa Box.test(residuos, lag = 12, type = 'Ljung-Box', fitdf = 3) no R. Quantos graus de liberdade usa a aproximação qui-quadrado nesse teste?",
+    "alternativas": [
+      "12",
+      "10",
+      "9",
+      "3"
+    ],
+    "correta": 2,
+    "explicacao": "O argumento fitdf subtrai os graus de liberdade associados aos três parâmetros dinâmicos estimados, p + q = 2 + 1. A aproximação usa 12 − 3 = 9 graus de liberdade.",
+    "fonte": "R, documentação de stats::Box.test — https://stat.ethz.ch/R-manual/R-devel/library/stats/html/box.test.html",
+    "lesson": "diagnosticos-residuos"
+  },
+  {
+    "id": "nova-c-005",
+    "tema": "Normalidade dos resíduos",
+    "pergunta": "Em 120 resíduos, a assimetria amostral é 0,50 e a curtose amostral, sem subtrair 3, é 3,60. Use JB = (n/6)[S² + (C − 3)²/4] e χ²(2) crítico de 5,99. Qual é o resultado a 5%?",
+    "alternativas": [
+      "JB = 5,00 e rejeita-se normalidade.",
+      "JB = 12,20 e não se rejeita normalidade.",
+      "JB = 5,00 e não se rejeita normalidade.",
+      "JB = 6,80 e rejeita-se normalidade."
+    ],
+    "correta": 3,
+    "explicacao": "A assimetria contribui 0,25 e a curtose, 0,09. Multiplicando a soma por 120/6, obtém-se 6,80, acima de 5,99.",
+    "fonte": "Diagnosticos_2026.pptx, Jarque–Bera",
+    "lesson": "diagnosticos-residuos"
+  },
+  {
+    "id": "comp-019",
+    "tema": "Previsão",
+    "pergunta": "No mesmo conjunto de teste, os erros absolutos do modelo A são (0, 0, 9) e os do B são (4, 4, 4). Qual modelo tem menor MAE e qual tem menor RMSE?",
+    "alternativas": [
+      "A tem menor MAE e B tem menor RMSE.",
+      "B tem menor MAE e A tem menor RMSE.",
+      "A tem menor MAE e menor RMSE.",
+      "B tem menor MAE e menor RMSE."
+    ],
+    "correta": 0,
+    "explicacao": "O MAE é 3 para A e 4 para B. O RMSE de A é √27 ≈ 5,20 e o de B é 4. Elevar os erros ao quadrado dá peso maior ao erro de 9 no modelo A.",
+    "fonte": "Hyndman e Athanasopoulos (2021), Forecasting: Principles and Practice, seção 5.8 — https://otexts.com/fpp3/toolbox.html",
+    "lesson": "previsao-avaliacao"
+  },
+  {
+    "id": "nova-c-011",
+    "tema": "Avaliação de intervalos",
+    "pergunta": "Em 100 previsões, um modelo produziu intervalos nominais de 90% com largura média de 8 unidades. A cobertura empírica foi de apenas 57%. A previsão pontual tem o menor MAE entre os modelos. Qual conclusão faz sentido?",
+    "alternativas": [
+      "O menor MAE garante que os intervalos são bem calibrados.",
+      "A largura média de 8 mostra que a cobertura teórica deve ser 80%.",
+      "A cobertura nominal deve ser registrada como 90% e o resultado observado deve ser descartado.",
+      "Há cobertura empírica muito abaixo da nominal, apesar do bom desempenho pontual. É preciso investigar a distribuição preditiva."
+    ],
+    "correta": 3,
+    "explicacao": "A cobertura observada é 57/100 = 57%. MAE avalia pontos, enquanto cobertura avalia quantas realizações são contempladas pelos intervalos.",
+    "fonte": "Diagnosticos_2026.pptx, Habilidade de Previsão; Hyndman e Athanasopoulos, intervalos preditivos. https://otexts.com/fpp3/prediction-intervals.html",
+    "lesson": "previsao-avaliacao"
+  },
+  {
+    "id": "comp-002",
+    "tema": "Cointegração",
+    "pergunta": "Duas séries foram classificadas como I(1). Quais etapas compõem o teste residual de Engle–Granger para uma relação de longo prazo entre elas?",
+    "alternativas": [
+      "Estimar a regressão entre as primeiras diferenças e testar raiz unitária nos resíduos desse ajuste.",
+      "Estimar a regressão em níveis e testar apenas se a inclinação é diferente de zero.",
+      "Testar a raiz unitária dos níveis de cada série em separado e comparar os p-valores.",
+      "Estimar a regressão em níveis e testar raiz unitária nos resíduos com valores críticos para cointegração."
+    ],
+    "correta": 3,
+    "explicacao": "A regressão em níveis fornece o resíduo da possível relação de equilíbrio. A distribuição do teste muda porque o resíduo provém de uma regressão estimada. Por isso, comparam-se suas estatísticas com valores críticos próprios para cointegração.",
+    "fonte": "Engle e Granger (1987), seção 5 — https://doi.org/10.2307/1913236",
+    "lesson": "cointegracao"
+  },
+  {
+    "id": "comp-004",
+    "tema": "Cointegração",
+    "pergunta": "No modelo de correção de erros, ΔYₜ = −0,30uₜ₋₁ + 0,50ΔXₜ + εₜ, em que uₜ₋₁ é Y menos seu nível de equilíbrio. Se uₜ₋₁ = 6 e ΔXₜ = 0, qual é a previsão pontual de ΔYₜ, assumindo inovação de média zero?",
+    "alternativas": [
+      "+1,8 unidade",
+      "−0,3 unidade",
+      "−1,8 unidade",
+      "−3,0 unidades"
+    ],
+    "correta": 2,
+    "explicacao": "Substituindo os valores, obtém-se −0,30 × 6 + 0,50 × 0 = −1,8. Como Y estava acima do equilíbrio, o termo de correção reduz Y nesse período.",
+    "fonte": "Engle e Granger (1987), seções 1 e 3 — https://doi.org/10.2307/1913236",
+    "lesson": "cointegracao"
+  },
+  {
+    "id": "prep-johansen-rank-interpret",
+    "tema": "Cointegração",
+    "pergunta": "Em um sistema com três séries I(1), o teste do traço rejeita posto zero, mas não rejeita a hipótese de no máximo uma relação. Qual interpretação é sustentada pelo procedimento sequencial?",
+    "alternativas": [
+      "Todas as séries tornam-se estacionárias em nível porque houve uma rejeição.",
+      "O resultado seleciona uma relação de equilíbrio entre os níveis, mas ainda há tendências estocásticas no sistema.",
+      "A não rejeição na segunda etapa reverte o primeiro teste e seleciona posto zero.",
+      "O resultado permite concluir qual variável causa as demais sem testar as equações."
+    ],
+    "correta": 1,
+    "explicacao": "Posto zero foi rejeitado, mas não há evidência de posto maior que um. Uma combinação estacionária entre níveis é compatível com séries que individualmente continuam sendo I(1). O posto não identifica direção causal.",
+    "fonte": "Johansen (1988) — https://doi.org/10.1016/0165-1889(88)90041-3. Stock e Watson (1988) — https://doi.org/10.1080/01621459.1988.10478707",
+    "lesson": "cointegracao"
+  },
+  {
+    "id": "nova-c-021",
+    "tema": "Cointegração",
+    "pergunta": "Três índices são representados por Aₜ = Sₜ + aₜ, Bₜ = 2Sₜ + bₜ e Cₜ = −Sₜ + cₜ. S é um passeio aleatório e a, b e c são conjuntamente estacionários. Qual par contém dois desvios estacionários linearmente independentes?",
+    "alternativas": [
+      "2A − B e 4A − 2B",
+      "A + B e B + C",
+      "A − B e C − A",
+      "2A − B e A + C"
+    ],
+    "correta": 3,
+    "explicacao": "Cada combinação correta cancela S e mantém apenas componentes estacionários. Os vetores (2, −1, 0) e (1, 0, 1) são linearmente independentes.",
+    "fonte": "assuntos.txt, Cointegração e Causalidade; Engle e Granger (1987). https://users.ssc.wisc.edu/~behansen/718/EngleGranger1987.pdf",
+    "lesson": "cointegracao"
+  },
+  {
+    "id": "va2-foto-011",
+    "tema": "Causalidade",
+    "pergunta": "PIB e quantidade de moeda M são I(1), sem cointegração. Num VAR com uma defasagem em primeiras diferenças, como testar se há retroalimentação preditiva no sentido de Granger?",
+    "alternativas": [
+      "Regredir PIB em nível contra M em nível e examinar apenas o R².",
+      "Estimar ΔPIBₜ em função de ΔPIBₜ₋₁ e ΔMₜ₋₁, estimar ΔMₜ em função dessas mesmas defasagens e testar o coeficiente cruzado em cada equação.",
+      "Regredir ΔPIBₜ em função apenas de ΔMₜ e deduzir a direção da causalidade pelo sinal do coeficiente contemporâneo.",
+      "Estimar duas equações com as próprias defasagens de cada variável e comparar os interceptos."
+    ],
+    "correta": 1,
+    "explicacao": "Cada equação pode incluir uma constante. Em cada uma, H₀ afirma que o coeficiente da defasagem da outra variável é zero. Com uma defasagem, testa-se uma restrição por equação. Rejeitar as duas hipóteses sustenta retroalimentação preditiva. Uma associação contemporânea pode ser examinada pela covariância das inovações. Estabelecer direção para efeitos simultâneos requer hipóteses estruturais adicionais.",
+    "fonte": "2v.a (2).jpeg, questão 10, adaptada com hipótese explícita de ausência de cointegração. Granger (1969) — https://doi.org/10.2307/1912791",
+    "lesson": "causalidade-granger"
+  },
+  {
+    "id": "comp-010",
+    "tema": "Causalidade",
+    "pergunta": "Para testar a contribuição preditiva de X em um VAR(2), dois testes individuais dos coeficientes de Xₜ₋₁ e Xₜ₋₂ na equação de Y dão p = 0,08 e p = 0,09. O teste conjunto das duas restrições dá p = 0,03. Qual conclusão se aplica ao teste de Granger a 5%?",
+    "alternativas": [
+      "Não se rejeita, pois cada p-valor individual é maior que 0,05.",
+      "Falta calcular a média dos p-valores individuais.",
+      "A conclusão é a mesma para a direção de Y para X.",
+      "Rejeita-se a não causalidade de X para Y, pelo teste conjunto."
+    ],
+    "correta": 3,
+    "explicacao": "A hipótese de não causalidade de X para Y impõe simultaneamente que os dois coeficientes sejam zero na equação de Y. O p-valor relevante é 0,03, obtido no teste conjunto.",
+    "fonte": "Granger (1969) — https://doi.org/10.2307/1912791",
+    "lesson": "causalidade-granger"
+  },
+  {
+    "id": "comp-011",
+    "tema": "Causalidade",
+    "pergunta": "O crédito defasado melhora a previsão do consumo em um modelo bivariado. Após incluir defasagens da renda, o teste dos coeficientes do crédito passa de p = 0,01 para p = 0,42. Qual é a leitura mais adequada a 5%?",
+    "alternativas": [
+      "A evidência depende do conjunto de informação e se perde ao condicionar à renda nesse modelo.",
+      "O primeiro teste comprova um efeito de política de crédito, ainda que o segundo teste tenha p alto.",
+      "A renda necessariamente tem causalidade de Granger do consumo para a renda.",
+      "Os dois testes deveriam produzir o mesmo p-valor, pois testam a mesma série alvo."
+    ],
+    "correta": 0,
+    "explicacao": "A causalidade de Granger avalia o ganho preditivo em relação às informações já usadas. Incluir a renda pode absorver informação preditiva antes atribuída ao crédito.",
+    "fonte": "Granger (1969), discussão sobre o conjunto de informação — https://doi.org/10.2307/1912791",
+    "lesson": "causalidade-granger"
+  },
+  {
+    "id": "nova-c-029",
+    "tema": "Causalidade de Granger",
+    "pergunta": "Xₜ é independente ao longo do tempo e assume −2, −1, 1 ou 2 com igual probabilidade. Yₜ = X²ₜ₋₁ + εₜ, com ε independente de X e de média zero. Qual previsão usa a informação que um teste linear com Xₜ₋₁ pode deixar passar?",
+    "alternativas": [
+      "Uma regressão com Xₜ₋₂ no lugar do histórico de Xₜ₋₁.",
+      "Uma regressão incluindo X²ₜ₋₁, que distingue magnitudes 1 e 2.",
+      "Uma regressão com os sinais de Xₜ₋₁, pois sinais positivos aumentam Y e negativos reduzem Y.",
+      "Uma regressão com o erro de previsão εₜ, que já estaria observado na data da previsão."
+    ],
+    "correta": 1,
+    "explicacao": "Pela simetria, Cov(Xₜ₋₁, X²ₜ₋₁) = 0. Porém, saber se |Xₜ₋₁| vale 1 ou 2 distingue médias condicionais de Y iguais a 1 ou 4.",
+    "fonte": "assuntos.txt, Cointegração e Causalidade; Granger (1969). https://www.mimuw.edu.pl/~noble/courses/TimeSeries/RESOURCES/69EconometricaGrangerCausality.pdf, aplicação com dependência não linear",
+    "lesson": "causalidade-granger"
+  }
+]
