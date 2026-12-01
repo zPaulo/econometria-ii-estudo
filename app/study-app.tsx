@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { blocks, examQuestions, isCalculationPractice, lessons, practiceFor, shuffleOptions, titles } from './curriculum';
 import type { Lesson, Question } from './curriculum';
@@ -11,7 +11,7 @@ import { isReferenceSection, TheoryChapter } from './theory-notes';
 import { ConceptReview } from './concept-review';
 
 type Attempt = { order: number[][]; answers: Record<number, number>; submitted: boolean };
-type Result = { right: number; wrong: number; blank: number; score: number };
+type Result = { right: number; wrongQuestions: number[]; blank: number; score: number };
 type Progress = {
   completed: string[];
   notes: string;
@@ -50,12 +50,18 @@ function readProgress(raw: unknown): Progress {
 }
 
 function scoreAttempt(answers: Attempt['answers']): Result {
-  let right = 0, wrong = 0;
+  let right = 0;
+  const wrongQuestions: number[] = [];
   examQuestions.forEach((q, index) => {
     if (answers[index] === q.correta) right++;
-    else if (answers[index] !== undefined) wrong++;
+    else if (answers[index] !== undefined) wrongQuestions.push(index);
   });
-  return { right, wrong, blank: examQuestions.length - right - wrong, score: right * pointsPerCorrect };
+  return {
+    right,
+    wrongQuestions,
+    blank: examQuestions.length - right - wrongQuestions.length,
+    score: right * pointsPerCorrect,
+  };
 }
 
 function Options({ question, choice, onChoose, checked, order = [0, 1, 2, 3], name }: {
@@ -102,6 +108,32 @@ function jumpTo(id: string) {
   element?.scrollIntoView({ block: 'start' });
 }
 
+function ExamReview({ wrongQuestions }: { wrongQuestions: number[] }) {
+  const byLesson = new Map<string, number[]>();
+  for (const index of wrongQuestions) {
+    const { lesson } = examQuestions[index];
+    const questions = byLesson.get(lesson) ?? [];
+    questions.push(index);
+    byLesson.set(lesson, questions);
+  }
+
+  return <section className="exam-review" aria-labelledby="exam-review-title">
+    <h2 id="exam-review-title">O que revisar</h2>
+    <p>Abra uma aula para estudar os temas das questões que você errou.</p>
+    <ul className="exam-review-list">
+      {[...byLesson].map(([lesson, indexes]) => <li className="exam-review-card" key={lesson}>
+        <h3><a href={'#aula-' + lesson}>{titles.get(lesson)}</a></h3>
+        <ul>
+          {indexes.map(index => <li key={index}>
+            <span>Questão {index + 1}</span>{' '}
+            {examQuestions[index].tema}
+          </li>)}
+        </ul>
+      </li>)}
+    </ul>
+  </section>;
+}
+
 function Exam({ attempt, ready, start, update, submit, openLesson }: {
   attempt?: Attempt; ready: boolean; start: () => void; update: (index: number, choice?: number) => void;
   submit: () => void; openLesson: (id: string) => void;
@@ -109,12 +141,27 @@ function Exam({ attempt, ready, start, update, submit, openLesson }: {
   const [index, setIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [filter, setFilter] = useState(false);
+  const focusResult = useRef(false);
+  const submitted = attempt?.submitted === true;
   const result = scoreAttempt(attempt?.answers ?? {});
+
+  useEffect(() => {
+    if (!submitted || !focusResult.current) return;
+    focusResult.current = false;
+    jumpTo('exam-result-title');
+  }, [submitted]);
+
   const select = (position: number) => {
     setIndex(position);
     requestAnimationFrame(() => document.querySelector<HTMLElement>('#exam-question')?.focus());
   };
   const restart = () => { setIndex(0); setConfirming(false); setFilter(false); start(); };
+  const confirmSubmission = () => {
+    focusResult.current = true;
+    setConfirming(false);
+    setIndex(0);
+    submit();
+  };
   if (!attempt) return <section className="exam-intro">
     <span className="status-pill dark">Econometria II · Avaliação</span>
     <h1>Simulado da 3ª VA</h1>
@@ -131,11 +178,26 @@ function Exam({ attempt, ready, start, update, submit, openLesson }: {
       <div><p>Econometria II · Avaliação</p><h1>Simulado da 3ª VA</h1></div>
       <span className="status-pill">{attempt.submitted ? 'Prova corrigida' : 'Prova em andamento'}</span>
     </header>
-    {attempt.submitted && <section className="exam-result" role="status">
-      <div><p>Nota do simulado</p><strong>{format(result.score)} <small>/ {maxScore}</small></strong></div>
-      <p>{result.right} {result.right === 1 ? 'acerto' : 'acertos'} · {result.wrong} {result.wrong === 1 ? 'erro' : 'erros'} · {result.blank} em branco<br/>{result.right} × {format(pointsPerCorrect)} = {format(result.score)}.</p>
-      <button className="button secondary" onClick={restart}>Refazer prova</button>
-    </section>}
+    {submitted && <>
+      <section className="exam-result" aria-labelledby="exam-result-title">
+        <div className="exam-result-heading">
+          <h2 id="exam-result-title" tabIndex={-1}>
+            Nota do simulado{' '}
+            <span className="exam-score">{format(result.score)} <small>de {maxScore}</small></span>
+          </h2>
+          <div className="exam-result-actions">
+            <button className="button" onClick={() => jumpTo('exam-question')}>Ver gabarito</button>
+            <button className="button secondary" onClick={restart}>Refazer prova</button>
+          </div>
+        </div>
+        <dl className="exam-result-metrics">
+          <div><dt>Acertos</dt><dd>{result.right}</dd></div>
+          <div><dt>Erros</dt><dd>{result.wrongQuestions.length}</dd></div>
+          <div><dt>Em branco</dt><dd>{result.blank}</dd></div>
+        </dl>
+      </section>
+      {result.wrongQuestions.length > 0 && <ExamReview wrongQuestions={result.wrongQuestions} />}
+    </>}
     <div className="exam-layout">
       <article className="question-card exam-question" id="exam-question" tabIndex={-1}>
         <p className="question-meta">Questão {index + 1} de {examQuestions.length}<span>{format(pointsPerCorrect)} ponto</span></p>
@@ -170,7 +232,7 @@ function Exam({ attempt, ready, start, update, submit, openLesson }: {
     {!attempt.submitted && confirming && <div className="exam-confirm" role="region" aria-label="Confirmar entrega">
       <strong>Entregar o simulado?</strong><p>{result.blank ? `${result.blank} questão(ões) em branco. Elas valem zero.` : 'Todas as questões estão respondidas.'} O cartão será fechado e o gabarito ficará disponível.</p>
       <button className="button secondary" onClick={() => setConfirming(false)}>Voltar às questões</button>
-      <button className="button" onClick={() => { setConfirming(false); submit(); select(0); }}>Confirmar entrega</button>
+      <button className="button" onClick={confirmSubmission}>Confirmar entrega</button>
     </div>}
   </div>;
 }
