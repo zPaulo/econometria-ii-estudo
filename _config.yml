@@ -12,4 +12,18 @@ include:
   - __next._full.txt
   - __next._tree.txt
 exclude:
-  - '*'
+  - AGENTS.md
+  - AVALIACAO_DAS_AULAS.md
+  - README.md
+  - app
+  - data
+  - data.test.mjs
+  - integrar.py
+  - integrar_aulas.py
+  - next-env.d.ts
+  - next.config.ts
+  - package-lock.json
+  - package.json
+  - public
+  - scripts
+  - tsconfig.json
