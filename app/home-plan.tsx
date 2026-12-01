@@ -26,7 +26,7 @@ export function HomePlan({ completed, next, ready, notice, showReferenceMaterial
         <nav aria-label="Navegação principal">
           <button onClick={showSchedule}>Meu plano</button>
           {showReferenceMaterials && <a href="#materiais">Materiais</a>}
-          <a href="#simulado-3va">Simulado da 3ª VA</a>
+          <a className="exam-link" href="#simulado-3va">Simulado da 3ª VA</a>
         </nav>
       </div>
     </header>
