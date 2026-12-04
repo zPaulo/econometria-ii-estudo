@@ -8,7 +8,7 @@
     "build": "next build",
     "build:pages": "node scripts/build-pages.mjs",
     "start": "next start",
-    "test": "node --test data.test.mjs"
+    "test": "node --experimental-strip-types --test data.test.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.15.15",

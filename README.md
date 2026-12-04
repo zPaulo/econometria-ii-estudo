@@ -4,6 +4,8 @@ Caderno local de estudo em Next.js para a 3ª VA. O plano distribui 16 aulas em 
 
 O Simulado da 3ª VA traz 20 questões conceituais dos sete módulos. Três pedem leitura de gráficos. O gabarito comentado é liberado após a entrega. Cada acerto vale 0,50 ponto. Erros e respostas em branco valem zero. A nota máxima é 10.
 
+O Simulado Final traz 10 questões conceituais com valor de 1 ponto por acerto. Cada par de erros anula um acerto, até a nota chegar a zero. Um erro sem par e respostas em branco valem zero. O cartão de respostas e o gabarito da Final são separados dos da 3ª VA.
+
 ## Iniciar
 
 Com Node.js 22 ou superior, abra o PowerShell nesta pasta. Execute `npm ci` se precisar instalar as dependências e depois `npm run dev`. Abra http://localhost:3000. Para encerrar, pressione Ctrl+C no terminal.

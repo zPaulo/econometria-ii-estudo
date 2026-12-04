@@ -2,65 +2,54 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { blocks, examQuestions, isCalculationPractice, lessons, practiceFor, shuffleOptions, titles } from './curriculum';
+import { blocks, isCalculationPractice, lessons, practiceFor, shuffleOptions, titles } from './curriculum';
 import type { Lesson, Question } from './curriculum';
 import { Figure, WorkedExample } from './study-figures';
 import { HomePlan } from './home-plan';
 import { StudyText } from './study-math';
 import { isReferenceSection, TheoryChapter } from './theory-notes';
 import { ConceptReview } from './concept-review';
+import { exams } from './exams';
+import type { ExamConfig, ExamMode } from './exams';
+import { scoreAttempt } from './exam-score';
 
 type Attempt = { order: number[][]; answers: Record<number, number>; submitted: boolean };
-type Result = { right: number; wrongQuestions: number[]; blank: number; score: number };
 type Progress = {
   completed: string[];
   notes: string;
-  history: { date: string; score: number; exam?: boolean; scoring?: 'acertos' }[];
+  history: { date: string; score: number; exam?: boolean; scoring?: 'acertos' | 'pares-de-erros'; mode?: ExamMode }[];
   practice: Record<string, { choice: number; checked: boolean }>;
   exam?: Attempt;
+  final?: Attempt;
 };
 const empty: Progress = { completed: [], notes: '', history: [], practice: {} };
 const storageKey = 'econometria-site-v1';
 const format = (value: number) => value.toFixed(2).replace('.', ',');
-// A revised question set requires a new answer sheet.
-const examVersion = 4;
-const pointsPerCorrect = 0.5;
-const maxScore = examQuestions.length * pointsPerCorrect;
 const showReferenceMaterials = process.env.NEXT_PUBLIC_SHOW_REFERENCE_MATERIALS === 'true';
+
+function readAttempt(attempt: Attempt | undefined, questionCount: number): Attempt | undefined {
+  if (!attempt || !Array.isArray(attempt.order) || attempt.order.length !== questionCount ||
+    !attempt.order.every(row => Array.isArray(row) && row.length === 4 &&
+      new Set(row).size === 4 && row.every(i => Number.isInteger(i) && i >= 0 && i < 4)) ||
+    !attempt.answers || typeof attempt.answers !== 'object' || typeof attempt.submitted !== 'boolean') return;
+
+  const answers = Object.fromEntries(Object.entries(attempt.answers).filter(([i, j]) =>
+    Number.isInteger(+i) && +i >= 0 && +i < questionCount && Number.isInteger(j) && j >= 0 && j < 4));
+  return { ...attempt, answers };
+}
 
 function readProgress(raw: unknown): Progress {
   if (!raw || typeof raw !== 'object') throw new Error('Backup inválido');
-  const value = raw as Partial<Progress> & { examVersion?: number };
+  const value = raw as Partial<Progress> & { examVersion?: number; finalVersion?: number };
   if (!Array.isArray(value.completed) || typeof value.notes !== 'string' || !Array.isArray(value.history)) throw new Error('Backup inválido');
-  const attempt = value.exam;
-  const validExam = value.examVersion === examVersion && attempt &&
-    Array.isArray(attempt.order) && attempt.order.length === examQuestions.length &&
-    attempt.order.every(row => Array.isArray(row) && row.length === 4 && new Set(row).size === 4 && row.every(i => Number.isInteger(i) && i >= 0 && i < 4)) &&
-    attempt.answers && typeof attempt.answers === 'object' && typeof attempt.submitted === 'boolean';
-  const answers = validExam ? Object.fromEntries(Object.entries(attempt.answers).filter(([i, j]) =>
-    Number.isInteger(+i) && +i >= 0 && +i < examQuestions.length && Number.isInteger(j) && j >= 0 && j < 4)) : {};
   const history = value.history.filter(item => typeof item?.date === 'string' && Number.isFinite(item.score)).slice(0, 30);
   return {
     completed: [...new Set(value.completed.filter(id => titles.has(id)))],
     notes: value.notes,
     history,
     practice: value.practice && typeof value.practice === 'object' && !Array.isArray(value.practice) ? value.practice : {},
-    exam: validExam ? { ...attempt, answers } : undefined,
-  };
-}
-
-function scoreAttempt(answers: Attempt['answers']): Result {
-  let right = 0;
-  const wrongQuestions: number[] = [];
-  examQuestions.forEach((q, index) => {
-    if (answers[index] === q.correta) right++;
-    else if (answers[index] !== undefined) wrongQuestions.push(index);
-  });
-  return {
-    right,
-    wrongQuestions,
-    blank: examQuestions.length - right - wrongQuestions.length,
-    score: right * pointsPerCorrect,
+    exam: value.examVersion === exams.exam.version ? readAttempt(value.exam, exams.exam.questions.length) : undefined,
+    final: value.finalVersion === exams.final.version ? readAttempt(value.final, exams.final.questions.length) : undefined,
   };
 }
 
@@ -108,13 +97,13 @@ function jumpTo(id: string) {
   element?.scrollIntoView({ block: 'start' });
 }
 
-function ExamReview({ wrongQuestions }: { wrongQuestions: number[] }) {
+function ExamReview({ questions, wrongQuestions }: { questions: readonly Question[]; wrongQuestions: number[] }) {
   const byLesson = new Map<string, number[]>();
   for (const index of wrongQuestions) {
-    const { lesson } = examQuestions[index];
-    const questions = byLesson.get(lesson) ?? [];
-    questions.push(index);
-    byLesson.set(lesson, questions);
+    const { lesson } = questions[index];
+    const indexes = byLesson.get(lesson) ?? [];
+    indexes.push(index);
+    byLesson.set(lesson, indexes);
   }
 
   return <section className="exam-review" aria-labelledby="exam-review-title">
@@ -126,7 +115,7 @@ function ExamReview({ wrongQuestions }: { wrongQuestions: number[] }) {
         <ul>
           {indexes.map(index => <li key={index}>
             <span>Questão {index + 1}</span>{' '}
-            {examQuestions[index].tema}
+            {questions[index].tema}
           </li>)}
         </ul>
       </li>)}
@@ -134,16 +123,18 @@ function ExamReview({ wrongQuestions }: { wrongQuestions: number[] }) {
   </section>;
 }
 
-function Exam({ attempt, ready, start, update, submit, openLesson }: {
-  attempt?: Attempt; ready: boolean; start: () => void; update: (index: number, choice?: number) => void;
+function Exam({ config, attempt, ready, start, update, submit, openLesson }: {
+  config: ExamConfig; attempt?: Attempt; ready: boolean; start: () => void; update: (index: number, choice?: number) => void;
   submit: () => void; openLesson: (id: string) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [filter, setFilter] = useState(false);
   const focusResult = useRef(false);
+  const { questions, rule, title } = config;
+  const maxScore = questions.length * rule.pointsPerCorrect;
   const submitted = attempt?.submitted === true;
-  const result = scoreAttempt(attempt?.answers ?? {});
+  const result = scoreAttempt(questions, attempt?.answers ?? {}, rule);
 
   useEffect(() => {
     if (!submitted || !focusResult.current) return;
@@ -164,18 +155,23 @@ function Exam({ attempt, ready, start, update, submit, openLesson }: {
   };
   if (!attempt) return <section className="exam-intro">
     <span className="status-pill dark">Econometria II · Avaliação</span>
-    <h1>Simulado da 3ª VA</h1>
-    <p>São 20 questões conceituais dos sete módulos, incluindo três de leitura de gráficos. O foco é interpretar modelos e testes e escolher procedimentos. As resoluções ficam disponíveis após a entrega.</p>
+    <h1>{title}</h1>
+    <p>{config.description} As resoluções ficam disponíveis após a entrega.</p>
     <div className="exam-rules">
-      <div><strong>{format(pointsPerCorrect)}</strong><span>por acerto</span></div><div><strong>0,00</strong><span>por erro</span></div><div><strong>0,00</strong><span>em branco</span></div>
+      <div><strong>{format(rule.pointsPerCorrect)}</strong><span>por acerto</span></div>
+      {rule.cancelOnWrongPair
+        ? <div><strong>2 erros</strong><span>anulam 1 acerto</span></div>
+        : <div><strong>0,00</strong><span>por erro</span></div>}
+      <div><strong>0,00</strong><span>em branco</span></div>
     </div>
-    <p>A nota é a soma dos acertos e pode chegar a {maxScore} pontos. Seu cartão é salvo neste navegador e o gabarito é liberado ao entregar.</p>
+    {rule.cancelOnWrongPair && <p>Só pares completos descontam ponto. Com 3 erros, por exemplo, você perde 1 ponto. Questões em branco ficam fora da contagem de erros, e a nota mínima é zero.</p>}
+    <p>A nota máxima é {maxScore}. Você pode deixar questões em branco. Seu cartão é salvo neste navegador.</p>
     <button className="button" disabled={!ready} onClick={restart}>Iniciar prova</button>
   </section>;
-  const q = examQuestions[index];
+  const q = questions[index];
   return <div className="exam-room">
     <header className="exam-header">
-      <div><p>Econometria II · Avaliação</p><h1>Simulado da 3ª VA</h1></div>
+      <div><p>Econometria II · Avaliação</p><h1>{title}</h1></div>
       <span className="status-pill">{attempt.submitted ? 'Prova corrigida' : 'Prova em andamento'}</span>
     </header>
     {submitted && <>
@@ -195,16 +191,25 @@ function Exam({ attempt, ready, start, update, submit, openLesson }: {
           <div><dt>Erros</dt><dd>{result.wrongQuestions.length}</dd></div>
           <div><dt>Em branco</dt><dd>{result.blank}</dd></div>
         </dl>
+        {rule.cancelOnWrongPair && <p>
+          {result.right} {result.right === 1 ? 'acerto' : 'acertos'} − {result.annulled} {result.annulled === 1 ? 'acerto anulado' : 'acertos anulados'} = {format(result.score)}.
+          {result.wrongQuestions.length % 2 === 1 && ' O erro sem par não descontou ponto.'}
+        </p>}
       </section>
-      {result.wrongQuestions.length > 0 && <ExamReview wrongQuestions={result.wrongQuestions} />}
+      {result.wrongQuestions.length > 0 && <ExamReview questions={questions} wrongQuestions={result.wrongQuestions} />}
     </>}
     <div className="exam-layout">
       <article className="question-card exam-question" id="exam-question" tabIndex={-1}>
-        <p className="question-meta">Questão {index + 1} de {examQuestions.length}<span>{format(pointsPerCorrect)} ponto</span></p>
+        <p className="question-meta">Questão {index + 1} de {questions.length}<span>{format(rule.pointsPerCorrect)} ponto</span></p>
         <h2><StudyText text={q.pergunta} /></h2>
         {q.figure && <Figure id={q.figure} exam />}
         <Options question={q} choice={attempt.answers[index]} checked={attempt.submitted} order={attempt.order[index]} name="exam-choice" onChoose={choice => update(index, choice)} />
-        {!attempt.submitted && attempt.answers[index] !== undefined && <button className="text-action" onClick={() => update(index)}>Deixar em branco</button>}
+        {!attempt.submitted && (rule.cancelOnWrongPair || attempt.answers[index] !== undefined) && <button className="text-action" onClick={() => {
+          update(index);
+          if (!rule.cancelOnWrongPair) return;
+          if (index < questions.length - 1) select(index + 1);
+          else setConfirming(true);
+        }}>Deixar em branco</button>}
         {attempt.submitted && <div className="answer-feedback" role="status">
           <strong>{attempt.answers[index] === undefined ? 'Em branco' : attempt.answers[index] === q.correta ? 'Você acertou' : 'Resposta incorreta'}</strong>
           <p><StudyText text={q.explicacao} /></p><small>{q.fonte}</small>
@@ -212,15 +217,15 @@ function Exam({ attempt, ready, start, update, submit, openLesson }: {
         </div>}
         <div className="question-nav">
           <button className="button secondary" disabled={index === 0} onClick={() => select(index - 1)}>Anterior</button>
-          {index < examQuestions.length - 1 ? <button className="button" onClick={() => select(index + 1)}>Próxima questão</button> :
+          {index < questions.length - 1 ? <button className="button" onClick={() => select(index + 1)}>Próxima questão</button> :
             !attempt.submitted && <button className="button" onClick={() => setConfirming(true)}>Entregar prova</button>}
         </div>
       </article>
       <aside className="answer-sheet" aria-label="Cartão de respostas">
         <h2>Cartão de respostas</h2>
-        <p>{examQuestions.length - result.blank} de {examQuestions.length} respondidas</p>
+        <p>{questions.length - result.blank} de {questions.length} respondidas</p>
         {attempt.submitted && <label className="review-filter"><input type="checkbox" checked={filter} onChange={e => setFilter(e.target.checked)} /> Apenas erros e brancas</label>}
-        <div className="answer-grid">{examQuestions.map((question, i) => {
+        <div className="answer-grid">{questions.map((question, i) => {
           const choice = attempt.answers[i];
           const status = choice === undefined ? 'Em branco' : !attempt.submitted ? 'Respondida' : choice === question.correta ? 'Correta' : 'Incorreta';
           if (filter && attempt.submitted && choice === question.correta) return null;
@@ -332,7 +337,7 @@ const resources = [
   ['1ª VA resolvida', '1VA_27_04_2026_resp.pdf'], ['2ª VA, frente', '2v.a.jpeg'],
   ['2ª VA, verso', '2v.a (2).jpeg'], ['3ª VA antiga', '3 v.a.jpeg'],
 ];
-const routeFromHash = () => window.location.hash.slice(1) === 'final' ? 'simulado-3va' : window.location.hash.slice(1);
+const routeFromHash = () => window.location.hash.slice(1) === 'final' ? exams.final.route : window.location.hash.slice(1);
 const go = (page: string) => { window.location.hash = page; };
 
 export default function StudyApp() {
@@ -353,34 +358,42 @@ export default function StudyApp() {
   }, []);
   useEffect(() => {
     if (!ready) return;
-    try { localStorage.setItem(storageKey, JSON.stringify({ ...progress, examVersion })); }
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        ...progress, examVersion: exams.exam.version, finalVersion: exams.final.version,
+      }));
+    }
     catch { setNotice('Não foi possível salvar o progresso neste navegador.'); }
   }, [progress, ready]);
   useEffect(() => { if (ready) window.scrollTo(0, 0); }, [route, ready]);
 
   const lesson = lessons.find(item => route === 'aula-' + item.id);
-  const exam = route === 'simulado-3va';
+  const mode = (Object.keys(exams) as ExamMode[]).find(mode => exams[mode].route === route);
   const next = lessons.find(item => !progress.completed.includes(item.id)) ?? lessons[0];
   const openLesson = (id: string) => go('aula-' + id);
-  function start() {
-    const order = examQuestions.map(shuffleOptions);
-    setProgress(state => ({ ...state, exam: { order, answers: {}, submitted: false } }));
+  function start(mode: ExamMode) {
+    const order = exams[mode].questions.map(shuffleOptions);
+    setProgress(state => ({ ...state, [mode]: { order, answers: {}, submitted: false } }));
   }
-  function update(index: number, choice?: number) {
+  function update(mode: ExamMode, index: number, choice?: number) {
     setProgress(state => {
-      if (!state.exam || state.exam.submitted) return state;
-      const answers = { ...state.exam.answers };
+      const attempt = state[mode];
+      if (!attempt || attempt.submitted) return state;
+      const answers = { ...attempt.answers };
       if (choice === undefined) delete answers[index]; else answers[index] = choice;
-      return { ...state, exam: { ...state.exam, answers } };
+      return { ...state, [mode]: { ...attempt, answers } };
     });
   }
-  function submit() {
+  function submit(mode: ExamMode) {
     const date = new Date().toLocaleString('pt-BR');
     setProgress(state => {
-      if (!state.exam || state.exam.submitted) return state;
-      const { score } = scoreAttempt(state.exam.answers);
-      const entry: Progress['history'][number] = { date, score, exam: true, scoring: 'acertos' };
-      return { ...state, exam: { ...state.exam, submitted: true }, history: [entry, ...state.history].slice(0, 30) };
+      const attempt = state[mode];
+      if (!attempt || attempt.submitted) return state;
+      const { questions, rule } = exams[mode];
+      const { score } = scoreAttempt(questions, attempt.answers, rule);
+      const scoring = rule.cancelOnWrongPair ? 'pares-de-erros' : 'acertos';
+      const entry: Progress['history'][number] = { date, score, exam: true, scoring, mode };
+      return { ...state, [mode]: { ...attempt, submitted: true }, history: [entry, ...state.history].slice(0, 30) };
     });
   }
   function save(id: string, answer?: Progress['practice'][string]) {
@@ -395,7 +408,9 @@ export default function StudyApp() {
     setProgress(state => ({ ...state, completed: state.completed.includes(lesson.id) ? state.completed.filter(id => id !== lesson.id) : [...state.completed, lesson.id] }));
   }
   let content: ReactNode;
-  if (exam) content = <Exam attempt={progress.exam} ready={ready} start={start} update={update} submit={submit} openLesson={openLesson} />;
+  if (mode) content = <Exam key={mode} config={exams[mode]} attempt={progress[mode]} ready={ready}
+    start={() => start(mode)} update={(index, choice) => update(mode, index, choice)}
+    submit={() => submit(mode)} openLesson={openLesson} />;
   else if (lesson) content = <LessonPage key={lesson.id} lesson={lesson} progress={progress} complete={toggle} save={save} openLesson={openLesson} />;
   else if (showReferenceMaterials && route === 'materiais') content = <section className="directory">
     <h1>Materiais da disciplina</h1><p>Slides, roteiros e avaliações para consultar junto das aulas.</p>
@@ -403,13 +418,14 @@ export default function StudyApp() {
   </section>;
   else return <HomePlan completed={progress.completed} next={next} ready={ready} notice={notice} showReferenceMaterials={showReferenceMaterials} />;
 
-  return <div className={exam ? 'study-app exam-mode' : 'study-app'}>
+  return <div className={mode ? 'study-app exam-mode' : 'study-app'}>
     <header className="site-top"><div className="site-top-inner">
       <a className="brand" href="#">Econometria <span>II</span></a>
       <nav aria-label="Navegação principal">
         <a href="#" aria-current={!route || lesson ? 'page' : undefined}>Trilha</a>
         {showReferenceMaterials && <a href="#materiais" aria-current={route === 'materiais' ? 'page' : undefined}>Materiais</a>}
-        <a href="#simulado-3va" className="exam-link" aria-current={exam ? 'page' : undefined}>Simulado da 3ª VA</a>
+        <a href={'#' + exams.exam.route} className="exam-link" aria-current={mode === 'exam' ? 'page' : undefined}>{exams.exam.title}</a>
+        <a href={'#' + exams.final.route} className="exam-link" aria-current={mode === 'final' ? 'page' : undefined}>{exams.final.title}</a>
       </nav>
     </div></header>
     <main className="study-main">{notice && <p role="status">{notice}</p>}{content}</main>

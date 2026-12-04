@@ -1,0 +1,73 @@
+import { question as q } from './question';
+
+export const finalQuestions = [
+  q('final-01', 'fund-tendencia', 'Tendência e previsão',
+    'Uma reta em log descreve bem as vendas até a abertura de um novo concorrente. Nas primeiras semanas posteriores, os dados ficam sistematicamente abaixo da trajetória. Qual conclusão orienta melhor a revisão da previsão?',
+    'O ajuste histórico descreve o regime anterior. Investigue a quebra e avalie uma especificação alternativa com dados posteriores.',
+    ['Mantenha a projeção, pois o bom ajuste anterior garante que os desvios pós-abertura são temporários.', 'Troque de log para nível, porque essa transformação necessariamente remove uma quebra.', 'Inclua os dados posteriores no ajuste e use os mesmos dados como teste fora da amostra.'],
+    'Extrapolar supõe continuidade da relação estimada. Erros persistentes após o evento justificam investigar se a dinâmica mudou. A evidência preditiva deve vir de dados não usados no ajuste avaliado.',
+    'Simulado Final · extrapolação e mudança de regime'),
+
+  q('final-02', 'fund-dummies', 'Variáveis binárias',
+    'Uma empresa vende mais todo dezembro. Em um único dezembro, uma greve reduziu as vendas. Qual especificação separa a sazonalidade recorrente do efeito temporário da greve?',
+    'Uma dummy sazonal para dezembro e uma dummy de pulso exclusiva para a data da greve.',
+    ['Uma dummy sazonal para dezembro e uma dummy de degrau que permanece ativa após a greve.', 'Uma única dummy para dezembro, interpretando seu coeficiente como o efeito da greve.', 'Uma dummy de pulso em todos os meses posteriores e nenhuma variável sazonal.'],
+    'A dummy sazonal vale para todos os dezembros. O pulso acrescenta um efeito apenas ao dezembro atingido pela greve. Um degrau atribuiria parte do efeito aos períodos seguintes.',
+    'Simulado Final · calendário e intervenção'),
+
+  q('final-03', 'fund-decomposicao', 'Leitura da decomposição',
+    'Na decomposição aditiva do gráfico, compare as três linhas no quarto trimestre. Qual leitura descreve o efeito sazonal e o componente irregular nesse ponto?',
+    'O efeito sazonal reduz o observado, e o irregular é nulo.',
+    ['O efeito sazonal eleva o observado, e o irregular é nulo.', 'A sazonalidade é nula, e o irregular negativo explica toda a diferença.', 'O efeito sazonal reduz o observado, e o irregular é positivo.'],
+    'No quarto trimestre, a série ajustada coincide com a tendência. Logo, o irregular é nulo. A série observada fica abaixo da ajustada, indicando efeito sazonal negativo.',
+    'Simulado Final · componentes de uma série trimestral', 'exam-decomp'),
+
+  q('final-04', 'fund-winters-ets', 'Suavização exponencial',
+    'As vendas crescem, o acréscimo típico de dezembro permanece aproximadamente fixo em reais e a expansão deve perder força ao longo do horizonte. Qual candidato representa os três padrões?',
+    'Holt–Winters com sazonalidade aditiva e tendência amortecida.',
+    ['Holt–Winters com sazonalidade multiplicativa e tendência amortecida.', 'Holt sem amortecimento, pois o efeito de dezembro é fixo em reais.', 'Suavização exponencial simples com maior peso nos dados recentes.'],
+    'Um efeito sazonal fixo em unidades é compatível com a forma aditiva. O amortecimento reduz o crescimento projetado a cada passo, preservando a tendência de curto prazo. Holt sem sazonalidade não reproduz o efeito de dezembro.',
+    'Simulado Final · escolha de suavização'),
+
+  q('final-05', 'raiz-unitaria', 'Estacionariedade',
+    'Na mesma série em nível, o ADF com intercepto rejeita raiz unitária e o KPSS rejeita estacionariedade em nível. O gráfico mostra uma possível mudança de patamar. Como encaminhar o diagnóstico?',
+    'Investigar a quebra e a especificação de cada teste antes de escolher se a série deve ser diferenciada.',
+    ['Concluir que a série é estacionária em nível, porque apenas o ADF tem hipótese de raiz unitária.', 'Aplicar duas diferenças, pois cada rejeição indica uma raiz distinta.', 'Remover a sazonalidade, pois a discordância identifica uma raiz unitária sazonal.'],
+    'Os testes partem de hipóteses nulas opostas. As duas rejeições não determinam a ordem de integração. Uma quebra ou uma especificação determinística inadequada pode afetar os testes de formas diferentes.',
+    'Simulado Final · leitura conjunta de ADF e KPSS'),
+
+  q('final-06', 'ar-ma', 'FAC e FACP',
+    'Em uma série já estacionária, a FAC amostral é relevante nas duas primeiras defasagens e fica pequena nas demais. A FACP decai ao longo de vários lags. Qual decisão usa os dois gráficos?',
+    'Considerar um MA(2) e verificar se os resíduos do candidato ficam sem autocorrelação detectável.',
+    ['Escolher um AR(2), pois a ordem AR é identificada pelo ponto de corte da FAC.', 'Escolher apenas um MA(1), pois basta a primeira barra significativa.', 'Diferenciar novamente antes de ajustar, pois uma FACP que decai caracteriza raiz unitária.'],
+    'Para um MA puro, é a FAC teórica que corta após a ordem do modelo. A FACP pode decair. Como o padrão é amostral, o correlograma orienta a seleção de candidatos e o diagnóstico residual verifica a adequação.',
+    'Simulado Final · identificação de candidatos'),
+
+  q('final-07', 'sarima', 'Dependência sazonal',
+    'A FAC residual ilustrada é de um ARIMA regular ajustado a dados mensais. O que os picos mais fortes sugerem para a próxima rodada de modelagem?',
+    'Testar uma estrutura sazonal de período 12 e verificar os resíduos novamente.',
+    ['Fixar a ordem do MA regular em 24, pois o segundo maior pico aparece nessa defasagem.', 'Substituir a diferença regular por uma diferença de ordem 12.', 'Concluir que os resíduos são normais porque há poucos picos fora das bandas.'],
+    'Os picos em 12 e 24 são múltiplos da frequência anual para dados mensais. Eles sugerem dinâmica sazonal remanescente. O gráfico ajuda a escolher candidatos, mas não determina sozinho ordens sazonais nem normalidade.',
+    'Simulado Final · correlograma residual sazonal', 'sarima'),
+
+  q('final-08', 'diagnosticos-residuos', 'Diagnósticos complementares',
+    'Um modelo não rejeita a hipótese nula do Ljung–Box na ordem escolhida, mas rejeita no Jarque–Bera. Qual decisão é coerente se a equipe quer publicar previsões pontuais e intervalos gaussianos?',
+    'Avaliar as previsões pontuais fora da amostra e verificar se a hipótese gaussiana produz intervalos bem calibrados.',
+    ['Aumentar automaticamente a ordem AR, pois o Jarque–Bera detectou autocorrelação residual.', 'Usar os intervalos gaussianos sem revisão, pois o Ljung–Box estabelece normalidade.', 'Descartar todas as previsões pontuais, pois rejeição de normalidade demonstra viés da média.'],
+    'Ljung–Box avalia autocorrelações nos lags testados. Jarque–Bera investiga normalidade por assimetria e curtose. A não normalidade merece atenção para os intervalos, mas não decide sozinha a qualidade das previsões pontuais.',
+    'Simulado Final · autocorrelação e distribuição dos resíduos'),
+
+  q('final-09', 'previsao-avaliacao', 'Horizonte de previsão',
+    'Um modelo supera a referência a um mês, mas perde para ela a três meses, com origens e janelas comparáveis. A empresa precisa tomar decisões com três meses de antecedência. Qual avaliação responde à necessidade?',
+    'Priorizar a comparação de três meses e investigar por que o desempenho do modelo muda com o horizonte.',
+    ['Escolher o modelo pelo resultado de um mês, pois ele se aplica automaticamente aos horizontes maiores.', 'Misturar os erros dos dois horizontes sem distinção para escolher o modelo.', 'Trocar a referência de três meses pela previsão de um mês para o mesmo alvo, usando dados mais recentes.'],
+    'O horizonte de validação deve representar a antecedência exigida na prática. O desempenho a um mês não se transfere automaticamente a três meses. Usar uma origem mais recente daria à referência informação indisponível na data da decisão.',
+    'Simulado Final · avaliação fora da amostra'),
+
+  q('final-10', 'cointegracao', 'Equilíbrio e efeito preditivo',
+    'Duas séries I(1) apresentam uma relação de cointegração. O termo de correção de erro é relevante na equação de Y, enquanto o teste conjunto das diferenças defasadas de X nessa equação não rejeita. Qual leitura distingue os resultados?',
+    'Y responde ao desequilíbrio de longo prazo. O teste dos termos defasados não detectou contribuição adicional de curto prazo de X nessa equação.',
+    ['A não rejeição de curto prazo elimina a cointegração e torna o termo de equilíbrio dispensável.', 'O termo de correção prova que uma intervenção em X causará uma mudança em Y.', 'Como as séries são I(1), o termo de correção torna ambas estacionárias em nível.'],
+    'No VECM, o termo de correção representa o ajuste ao equilíbrio, enquanto as diferenças defasadas captam a dinâmica de curto prazo. Testar um bloco não substitui testar o outro e não identifica, por si só, um efeito estrutural.',
+    'Simulado Final · cointegração e interpretação do VECM'),
+];

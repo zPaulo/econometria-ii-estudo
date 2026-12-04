@@ -1,5 +1,6 @@
 import { blocks, lessons, titles } from './curriculum';
 import type { Lesson } from './curriculum';
+import { exams } from './exams';
 
 export function HomePlan({ completed, next, ready, notice, showReferenceMaterials }: {
   completed: string[];
@@ -26,7 +27,8 @@ export function HomePlan({ completed, next, ready, notice, showReferenceMaterial
         <nav aria-label="Navegação principal">
           <button onClick={showSchedule}>Meu plano</button>
           {showReferenceMaterials && <a href="#materiais">Materiais</a>}
-          <a className="exam-link" href="#simulado-3va">Simulado da 3ª VA</a>
+          <a href={'#' + exams.exam.route}>{exams.exam.title}</a>
+          <a className="exam-link" href={'#' + exams.final.route}>{exams.final.title}</a>
         </nav>
       </div>
     </header>
@@ -36,7 +38,7 @@ export function HomePlan({ completed, next, ready, notice, showReferenceMaterial
           <div className="plan-topline"><span>UFRPE <i>·</i> Ciências Econômicas</span>{showReferenceMaterials && <a href="#materiais">Materiais da disciplina</a>}</div>
           <div className="plan-hero-grid">
             <div>
-              <span className="plan-eyebrow">Preparação para a 3ª VA</span>
+              <span className="plan-eyebrow">Preparação para as avaliações</span>
               <h1>Econometria II.<br/><em>Domine séries temporais.</em></h1>
               <p>Uma trilha de revisão conceitual com casos aplicados, leitura de gráficos e questões no estilo da prova.</p>
               <div className="plan-hero-actions">
@@ -48,7 +50,7 @@ export function HomePlan({ completed, next, ready, notice, showReferenceMaterial
               <div className="plan-orbit"><div className="plan-orbit-inner">E<span>.</span></div></div>
             </div>
           </div>
-          <div className="plan-meta"><span><b>14 h</b> de estudo</span><span><b>{lessons.length}</b> aulas</span><span><b>3ª VA</b> prova de 20 questões</span></div>
+          <div className="plan-meta"><span><b>14 h</b> de estudo</span><span><b>{lessons.length}</b> aulas</span><span><b>3ª VA</b> {exams.exam.questions.length} questões</span><span><b>Final</b> {exams.final.questions.length} questões</span></div>
         </div>
       </header>
       <main className="plan-main">
@@ -61,13 +63,14 @@ export function HomePlan({ completed, next, ready, notice, showReferenceMaterial
             </div>
           </div>
           <div className="plan-stat"><span className="plan-kicker">Cronograma</span><strong>14 h</strong><small>sete blocos de duas horas</small></div>
-          <div className="plan-stat"><span className="plan-kicker">Simulado da 3ª VA</span><strong>20 questões</strong><small>com gabarito comentado</small></div>
+          <div className="plan-stat"><span className="plan-kicker">{exams.final.title}</span><strong>{exams.final.questions.length} questões</strong><small>com gabarito comentado</small></div>
         </section>
         {notice && <p className="plan-notice" role="status">{notice}</p>}
         <nav className="plan-nav home-shortcuts" aria-label="Atalhos do plano">
           <a href={lessonLink}>{resume}</a>
           <button onClick={showSchedule}>Cronograma</button>
-          <a href="#simulado-3va">Simulado da 3ª VA</a>
+          <a href={'#' + exams.exam.route}>{exams.exam.title}</a>
+          <a href={'#' + exams.final.route}>{exams.final.title}</a>
         </nav>
         <section className="plan-first">
           <div className="plan-first-icon" aria-hidden>{String(lessons.indexOf(next) + 1).padStart(2, '0')}</div>
