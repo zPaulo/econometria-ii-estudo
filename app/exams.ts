@@ -13,7 +13,7 @@ export const exams = {
   final: {
     route: 'simulado-final',
     title: 'Simulado Final',
-    description: 'São 10 questões conceituais dos sete módulos, incluindo duas de leitura de gráficos.',
+    description: 'São 10 questões conceituais dos sete módulos, incluindo duas de leitura de gráficos. Cada nova prova sorteia questões diferentes das da tentativa anterior.',
     questions: finalQuestions,
     version: 1,
     rule: { pointsPerCorrect: 1, cancelOnWrongPair: true },

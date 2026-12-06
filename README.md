@@ -4,7 +4,7 @@ Caderno local de estudo em Next.js para a 3ª VA. O plano distribui 16 aulas em 
 
 O Simulado da 3ª VA traz 20 questões conceituais dos sete módulos. Três pedem leitura de gráficos. O gabarito comentado é liberado após a entrega. Cada acerto vale 0,50 ponto. Erros e respostas em branco valem zero. A nota máxima é 10.
 
-O Simulado Final traz 10 questões conceituais com valor de 1 ponto por acerto. Cada par de erros anula um acerto, até a nota chegar a zero. Um erro sem par e respostas em branco valem zero. O cartão de respostas e o gabarito da Final são separados dos da 3ª VA.
+O Simulado Final sorteia 10 questões conceituais de um banco de 30, mantendo duas de leitura de gráficos. Cada nova tentativa troca as 10 questões da prova anterior e embaralha a ordem e as alternativas. As questões escolhidas e as respostas ficam salvas ao recarregar. Cada acerto vale 1 ponto e cada par de erros anula um acerto, até a nota chegar a zero. Um erro sem par e respostas em branco valem zero. O cartão de respostas e o gabarito da Final são separados dos da 3ª VA.
 
 ## Iniciar
 

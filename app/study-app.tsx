@@ -12,8 +12,10 @@ import { ConceptReview } from './concept-review';
 import { exams } from './exams';
 import type { ExamConfig, ExamMode } from './exams';
 import { scoreAttempt } from './exam-score';
+import { finalQuestionBank } from './final-questions';
+import { drawFinal, restoreFinal } from './final-selection';
 
-type Attempt = { order: number[][]; answers: Record<number, number>; submitted: boolean };
+type Attempt = { order: number[][]; answers: Record<number, number>; submitted: boolean; questionIds?: string[] };
 type Progress = {
   completed: string[];
   notes: string;
@@ -38,18 +40,27 @@ function readAttempt(attempt: Attempt | undefined, questionCount: number): Attem
   return { ...attempt, answers };
 }
 
+function questionsFor(mode: ExamMode, attempt?: Attempt): readonly Question[] {
+  if (mode === 'final' && attempt?.questionIds) {
+    return restoreFinal(finalQuestionBank, attempt.questionIds, exams.final.questions) ?? exams.final.questions;
+  }
+  return exams[mode].questions;
+}
+
 function readProgress(raw: unknown): Progress {
   if (!raw || typeof raw !== 'object') throw new Error('Backup inválido');
   const value = raw as Partial<Progress> & { examVersion?: number; finalVersion?: number };
   if (!Array.isArray(value.completed) || typeof value.notes !== 'string' || !Array.isArray(value.history)) throw new Error('Backup inválido');
   const history = value.history.filter(item => typeof item?.date === 'string' && Number.isFinite(item.score)).slice(0, 30);
+  const final = value.finalVersion === exams.final.version ? readAttempt(value.final, exams.final.questions.length) : undefined;
+  const validFinal = final?.questionIds === undefined || restoreFinal(finalQuestionBank, final.questionIds, exams.final.questions);
   return {
     completed: [...new Set(value.completed.filter(id => titles.has(id)))],
     notes: value.notes,
     history,
     practice: value.practice && typeof value.practice === 'object' && !Array.isArray(value.practice) ? value.practice : {},
     exam: value.examVersion === exams.exam.version ? readAttempt(value.exam, exams.exam.questions.length) : undefined,
-    final: value.finalVersion === exams.final.version ? readAttempt(value.final, exams.final.questions.length) : undefined,
+    final: validFinal ? final : undefined,
   };
 }
 
@@ -123,15 +134,15 @@ function ExamReview({ questions, wrongQuestions }: { questions: readonly Questio
   </section>;
 }
 
-function Exam({ config, attempt, ready, start, update, submit, openLesson }: {
-  config: ExamConfig; attempt?: Attempt; ready: boolean; start: () => void; update: (index: number, choice?: number) => void;
+function Exam({ config, questions, attempt, ready, start, update, submit, openLesson }: {
+  config: ExamConfig; questions: readonly Question[]; attempt?: Attempt; ready: boolean; start: () => void; update: (index: number, choice?: number) => void;
   submit: () => void; openLesson: (id: string) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [filter, setFilter] = useState(false);
   const focusResult = useRef(false);
-  const { questions, rule, title } = config;
+  const { rule, title } = config;
   const maxScore = questions.length * rule.pointsPerCorrect;
   const submitted = attempt?.submitted === true;
   const result = scoreAttempt(questions, attempt?.answers ?? {}, rule);
@@ -183,7 +194,7 @@ function Exam({ config, attempt, ready, start, update, submit, openLesson }: {
           </h2>
           <div className="exam-result-actions">
             <button className="button" onClick={() => jumpTo('exam-question')}>Ver gabarito</button>
-            <button className="button secondary" onClick={restart}>Refazer prova</button>
+            <button className="button secondary" onClick={restart}>{rule.cancelOnWrongPair ? 'Gerar nova prova' : 'Refazer prova'}</button>
           </div>
         </div>
         <dl className="exam-result-metrics">
@@ -372,8 +383,11 @@ export default function StudyApp() {
   const next = lessons.find(item => !progress.completed.includes(item.id)) ?? lessons[0];
   const openLesson = (id: string) => go('aula-' + id);
   function start(mode: ExamMode) {
-    const order = exams[mode].questions.map(shuffleOptions);
-    setProgress(state => ({ ...state, [mode]: { order, answers: {}, submitted: false } }));
+    const previous = progress[mode] ? questionsFor(mode, progress[mode]).map(question => question.id) : [];
+    const questions = mode === 'final' ? drawFinal(finalQuestionBank, previous) : exams.exam.questions;
+    const order = questions.map(shuffleOptions);
+    const questionIds = mode === 'final' ? questions.map(question => question.id) : undefined;
+    setProgress(state => ({ ...state, [mode]: { order, answers: {}, submitted: false, questionIds } }));
   }
   function update(mode: ExamMode, index: number, choice?: number) {
     setProgress(state => {
@@ -389,7 +403,8 @@ export default function StudyApp() {
     setProgress(state => {
       const attempt = state[mode];
       if (!attempt || attempt.submitted) return state;
-      const { questions, rule } = exams[mode];
+      const { rule } = exams[mode];
+      const questions = questionsFor(mode, attempt);
       const { score } = scoreAttempt(questions, attempt.answers, rule);
       const scoring = rule.cancelOnWrongPair ? 'pares-de-erros' : 'acertos';
       const entry: Progress['history'][number] = { date, score, exam: true, scoring, mode };
@@ -408,7 +423,7 @@ export default function StudyApp() {
     setProgress(state => ({ ...state, completed: state.completed.includes(lesson.id) ? state.completed.filter(id => id !== lesson.id) : [...state.completed, lesson.id] }));
   }
   let content: ReactNode;
-  if (mode) content = <Exam key={mode} config={exams[mode]} attempt={progress[mode]} ready={ready}
+  if (mode) content = <Exam key={mode} config={exams[mode]} questions={questionsFor(mode, progress[mode])} attempt={progress[mode]} ready={ready}
     start={() => start(mode)} update={(index, choice) => update(mode, index, choice)}
     submit={() => submit(mode)} openLesson={openLesson} />;
   else if (lesson) content = <LessonPage key={lesson.id} lesson={lesson} progress={progress} complete={toggle} save={save} openLesson={openLesson} />;
