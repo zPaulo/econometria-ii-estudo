@@ -9,7 +9,7 @@ import { HomePlan } from './home-plan';
 import { StudyText } from './study-math';
 import { isReferenceSection, TheoryChapter } from './theory-notes';
 import { ConceptReview } from './concept-review';
-import { exams } from './exams';
+import { exams, review3VA } from './exams';
 import type { ExamConfig, ExamMode } from './exams';
 import { scoreAttempt } from './exam-score';
 import { finalQuestionBank } from './final-questions';
@@ -361,7 +361,14 @@ export default function StudyApp() {
       const saved = localStorage.getItem(storageKey);
       if (saved) setProgress(readProgress(JSON.parse(saved)));
     } catch { setNotice('Não foi possível ler o progresso salvo.'); }
-    function sync() { setRoute(routeFromHash()); }
+    function sync() {
+      const active = routeFromHash();
+      if (active === exams.exam.route) {
+        window.location.replace(review3VA.href);
+        return;
+      }
+      setRoute(active);
+    }
     sync();
     window.addEventListener('hashchange', sync);
     setReady(true);
@@ -439,7 +446,7 @@ export default function StudyApp() {
       <nav aria-label="Navegação principal">
         <a href="#" aria-current={!route || lesson ? 'page' : undefined}>Trilha</a>
         {showReferenceMaterials && <a href="#materiais" aria-current={route === 'materiais' ? 'page' : undefined}>Materiais</a>}
-        <a href={'#' + exams.exam.route} className="exam-link" aria-current={mode === 'exam' ? 'page' : undefined}>{exams.exam.title}</a>
+        <a href={review3VA.href} className="exam-link">{review3VA.title}</a>
         <a href={'#' + exams.final.route} className="exam-link" aria-current={mode === 'final' ? 'page' : undefined}>{exams.final.title}</a>
       </nav>
     </div></header>

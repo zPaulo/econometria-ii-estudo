@@ -2,7 +2,7 @@
 
 Caderno local de estudo em Next.js para a 3ª VA. O plano distribui 16 aulas em sete blocos de duas horas. Cada aula começa com revisão conceitual, caso aplicado, leitura de gráfico e questões comentadas. Teoria detalhada, fórmulas, exemplos numéricos e exercícios de cálculo ficam na consulta técnica opcional.
 
-O Simulado da 3ª VA traz 20 questões conceituais dos sete módulos. Três pedem leitura de gráficos. O gabarito comentado é liberado após a entrega. Cada acerto vale 0,50 ponto. Erros e respostas em branco valem zero. A nota máxima é 10.
+A Revisão 3ª V.A. reúne as 20 questões da prova de 02/12/2026, com os gráficos e as saídas do RStudio. Cada questão tem correção comentada individual, e as respostas ficam salvas neste navegador. O arquivo autônomo está em `public/revisao-3va.html`.
 
 O Simulado Final sorteia 10 questões conceituais de um banco de 30, mantendo duas de leitura de gráficos. Cada nova tentativa troca as 10 questões da prova anterior e embaralha a ordem e as alternativas. As questões escolhidas e as respostas ficam salvas ao recarregar. Cada acerto vale 1 ponto e cada par de erros anula um acerto, até a nota chegar a zero. Um erro sem par e respostas em branco valem zero. O cartão de respostas e o gabarito da Final são separados dos da 3ª VA.
 
@@ -14,7 +14,7 @@ O progresso, os exercícios e o cartão da prova ficam salvos no navegador. Os m
 
 ## Verificar e atualizar
 
-Execute `npm test` e `npm run build`. As fontes das aulas ficam em `data/fontes-aulas` e são integradas por `python integrar_aulas.py`. A seleção de treino fica em `app/curriculum.ts`. A prova e suas resoluções ficam em `app/exam-questions.ts`.
+Execute `npm test` e `npm run build`. As fontes das aulas ficam em `data/fontes-aulas` e são integradas por `python integrar_aulas.py`. A seleção de treino fica em `app/curriculum.ts`. O banco do Simulado Final fica em `app/final-questions.ts`.
 
 As notas e observações por aula estão em [AVALIACAO_DAS_AULAS.md](AVALIACAO_DAS_AULAS.md).
 

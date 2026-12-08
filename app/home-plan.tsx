@@ -1,6 +1,6 @@
 import { blocks, lessons, titles } from './curriculum';
 import type { Lesson } from './curriculum';
-import { exams } from './exams';
+import { exams, review3VA } from './exams';
 
 export function HomePlan({ completed, next, ready, notice, showReferenceMaterials }: {
   completed: string[];
@@ -27,7 +27,7 @@ export function HomePlan({ completed, next, ready, notice, showReferenceMaterial
         <nav aria-label="Navegação principal">
           <button onClick={showSchedule}>Meu plano</button>
           {showReferenceMaterials && <a href="#materiais">Materiais</a>}
-          <a href={'#' + exams.exam.route}>{exams.exam.title}</a>
+          <a href={review3VA.href}>{review3VA.title}</a>
           <a className="exam-link" href={'#' + exams.final.route}>{exams.final.title}</a>
         </nav>
       </div>
@@ -50,7 +50,7 @@ export function HomePlan({ completed, next, ready, notice, showReferenceMaterial
               <div className="plan-orbit"><div className="plan-orbit-inner">E<span>.</span></div></div>
             </div>
           </div>
-          <div className="plan-meta"><span><b>14 h</b> de estudo</span><span><b>{lessons.length}</b> aulas</span><span><b>3ª VA</b> {exams.exam.questions.length} questões</span><span><b>Final</b> {exams.final.questions.length} questões</span></div>
+          <div className="plan-meta"><span><b>14 h</b> de estudo</span><span><b>{lessons.length}</b> aulas</span><span><b>3ª VA</b> {review3VA.questionCount} questões</span><span><b>Final</b> {exams.final.questions.length} questões</span></div>
         </div>
       </header>
       <main className="plan-main">
@@ -69,7 +69,7 @@ export function HomePlan({ completed, next, ready, notice, showReferenceMaterial
         <nav className="plan-nav home-shortcuts" aria-label="Atalhos do plano">
           <a href={lessonLink}>{resume}</a>
           <button onClick={showSchedule}>Cronograma</button>
-          <a href={'#' + exams.exam.route}>{exams.exam.title}</a>
+          <a href={review3VA.href}>{review3VA.title}</a>
           <a href={'#' + exams.final.route}>{exams.final.title}</a>
         </nav>
         <section className="plan-first">

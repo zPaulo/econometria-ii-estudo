@@ -1,6 +1,12 @@
 import { examQuestions } from './exam-questions';
 import { finalQuestions } from './final-questions';
 
+export const review3VA = {
+  href: './revisao-3va.html',
+  title: 'Revisão 3ª V.A.',
+  questionCount: 20,
+} as const;
+
 export const exams = {
   exam: {
     route: 'simulado-3va',

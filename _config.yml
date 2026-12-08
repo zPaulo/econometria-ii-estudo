@@ -2,6 +2,7 @@
 include:
   - index.html
   - index.txt
+  - revisao-3va.html
   - 404.html
   - icon.svg
   - _next
