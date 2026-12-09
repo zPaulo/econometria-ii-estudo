@@ -1,5 +1,5 @@
 import { examQuestions } from './exam-questions';
-import { finalQuestions } from './final-questions';
+import { finalPracticeBankSize, finalPracticeGroups } from './final-practice-bank';
 
 export const review3VA = {
   href: './revisao-3va.html',
@@ -19,10 +19,10 @@ export const exams = {
   final: {
     route: 'simulado-final',
     title: 'Simulado Final',
-    description: 'São 10 questões de um banco inédito de 40, inspirado na 3ª V.A. Cada prova combina 3 questões diretas, 4 aplicadas e 3 desafios. A rotação só repete questões após passar pelo banco inteiro.',
-    questions: finalQuestions,
-    version: 2,
-    rule: { pointsPerCorrect: 1, cancelOnWrongPair: true },
+    description: `São ${finalPracticeGroups.length} questões sorteadas de um banco de ${finalPracticeBankSize}, inspirado na 3ª V.A. corrigida. A prova inclui gráficos, tabelas, verdadeiro ou falso, múltipla escolha e múltipla marcação. As questões só voltam a aparecer após o primeiro ciclo pelo banco inteiro.`,
+    questions: finalPracticeGroups.map(group => group.questions[0]),
+    version: 3,
+    rule: { pointsPerCorrect: 0.5, cancelOnWrongPair: true },
   },
 } as const;
 

@@ -185,7 +185,7 @@ const colors = ['#126451', '#9c4c1d', '#415ba8'];
 
 export function Figure({ id, exam = false }: { id: string; exam?: boolean }) {
   const original = illustrations[id] ?? practiceFigures[id];
-  const figure = exam ? examFigures[id] : original;
+  const figure = exam ? examFigures[id] ?? practiceFigures[id] : original;
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

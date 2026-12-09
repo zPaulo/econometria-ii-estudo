@@ -13,7 +13,8 @@ import { exams, review3VA } from './exams';
 import type { ExamConfig, ExamMode } from './exams';
 import { isCorrect, scoreAttempt } from './exam-score';
 import type { ExamAnswer } from './exam-score';
-import { finalQuestionBank } from './final-questions';
+import { finalQuestionBank, finalQuestions } from './final-questions';
+import { finalPracticeGroups } from './final-practice-bank';
 import { drawFinal, restoreFinal, restoreRotation } from './final-selection';
 import { rotationGroups } from './final-rotation-bank';
 
@@ -57,13 +58,23 @@ function readAttempt(attempt: Attempt | undefined, questions: readonly Question[
 }
 
 function savedFinalQuestions(ids?: string[]) {
-  return ids === undefined ? exams.final.questions :
-    restoreRotation(rotationGroups, ids) ?? restoreFinal(finalQuestionBank, ids, exams.final.questions);
+  return ids === undefined ? finalQuestions :
+    restoreRotation(finalPracticeGroups, ids) ??
+    restoreRotation(rotationGroups, ids) ??
+    restoreFinal(finalQuestionBank, ids, finalQuestions);
 }
 
 function questionsFor(mode: ExamMode, attempt?: Attempt): readonly Question[] {
-  if (mode === 'final') return savedFinalQuestions(attempt?.questionIds) ?? exams.final.questions;
+  if (mode === 'final' && attempt) return savedFinalQuestions(attempt.questionIds) ?? exams.final.questions;
   return exams[mode].questions;
+}
+
+function examRule(config: ExamConfig, questions: readonly Question[]) {
+  // Earlier Final attempts used ten questions and one point per correct answer.
+  if (config.route === exams.final.route && questions.length === finalQuestions.length) {
+    return { ...config.rule, pointsPerCorrect: 1 };
+  }
+  return config.rule;
 }
 
 function readProgress(raw: unknown): Progress {
@@ -72,9 +83,9 @@ function readProgress(raw: unknown): Progress {
   if (!Array.isArray(value.completed) || typeof value.notes !== 'string' || !Array.isArray(value.history)) throw new Error('Backup inválido');
   const history = value.history.filter(item => typeof item?.date === 'string' && Number.isFinite(item.score)).slice(0, 30);
   const savedQuestions = savedFinalQuestions(value.final?.questionIds);
-  const final = savedQuestions && (value.finalVersion === 1 || value.finalVersion === exams.final.version)
+  const final = savedQuestions && (value.finalVersion === 1 || value.finalVersion === 2 || value.finalVersion === exams.final.version)
     ? readAttempt(value.final, savedQuestions) : undefined;
-  const rotationIds = new Set(rotationGroups.flatMap(group => group.questions.map(question => question.id)));
+  const rotationIds = new Set(finalPracticeGroups.flatMap(group => group.questions.map(question => question.id)));
   const finalUsedIds = [...new Set([
     ...(Array.isArray(value.finalUsedIds) ? value.finalUsedIds : []), ...(final?.questionIds ?? []),
   ].filter(id => rotationIds.has(id)))];
@@ -180,7 +191,9 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
   const [confirming, setConfirming] = useState(false);
   const [filter, setFilter] = useState(false);
   const focusResult = useRef(false);
-  const { rule, title } = config;
+  const { title } = config;
+  const rule = examRule(config, questions);
+  const legacyFinal = rule.cancelOnWrongPair && questions.length !== config.questions.length;
   const maxScore = questions.length * rule.pointsPerCorrect;
   const submitted = attempt?.submitted === true;
   const result = scoreAttempt(questions, attempt?.answers ?? {}, rule);
@@ -213,7 +226,7 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
         : <div><strong>0,00</strong><span>por erro</span></div>}
       <div><strong>0,00</strong><span>em branco</span></div>
     </div>
-    {rule.cancelOnWrongPair && <p>Só pares completos descontam ponto. Com 3 erros, por exemplo, você perde 1 ponto. Questões em branco ficam fora da contagem de erros, e a nota mínima é zero.</p>}
+    {rule.cancelOnWrongPair && <p>Cada par de erros desconta {format(rule.pointsPerCorrect)} ponto. Um erro sem par e as questões em branco valem zero. A nota mínima é zero.</p>}
     <p>A nota máxima é {maxScore}. Você pode deixar questões em branco. Seu cartão é salvo neste navegador.</p>
     <button className="button" disabled={!ready} onClick={restart}>Iniciar prova</button>
   </section>;
@@ -225,6 +238,12 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
       <div><p>Econometria II · Avaliação</p><h1>{title}</h1></div>
       <span className="status-pill">{attempt.submitted ? 'Prova corrigida' : 'Prova em andamento'}</span>
     </header>
+    {legacyFinal && <p className="exam-legacy">
+      Esta tentativa anterior tem {questions.length} questões e vale {format(rule.pointsPerCorrect)} por acerto.{' '}
+      {!submitted && <button className="text-action" onClick={() => {
+        if (window.confirm('Começar a prova de 20 questões e substituir esta tentativa em andamento?')) restart();
+      }}>Iniciar prova de 20 questões</button>}
+    </p>}
     {submitted && <>
       <section className="exam-result" aria-labelledby="exam-result-title">
         <div className="exam-result-heading">
@@ -243,7 +262,7 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
           <div><dt>Em branco</dt><dd>{result.blank}</dd></div>
         </dl>
         {rule.cancelOnWrongPair && <p>
-          {result.right} {result.right === 1 ? 'acerto' : 'acertos'} − {result.annulled} {result.annulled === 1 ? 'acerto anulado' : 'acertos anulados'} = {format(result.score)}.
+          {format(result.right * rule.pointsPerCorrect)} em acertos − {format(result.annulled * rule.pointsPerCorrect)} de desconto = {format(result.score)}.
           {result.wrongQuestions.length % 2 === 1 && ' O erro sem par não descontou ponto.'}
         </p>}
       </section>
@@ -444,7 +463,7 @@ export default function StudyApp() {
   const openLesson = (id: string) => go('aula-' + id);
   function start(mode: ExamMode) {
     const previous = progress[mode] ? questionsFor(mode, progress[mode]).map(question => question.id) : [];
-    const draw = mode === 'final' ? drawFinal(rotationGroups, progress.finalUsedIds ?? [], previous) : undefined;
+    const draw = mode === 'final' ? drawFinal(finalPracticeGroups, progress.finalUsedIds ?? [], previous) : undefined;
     const questions = draw?.questions ?? exams.exam.questions;
     const order = questions.map(shuffleOptions);
     const questionIds = mode === 'final' ? questions.map(question => question.id) : undefined;
@@ -465,8 +484,8 @@ export default function StudyApp() {
     setProgress(state => {
       const attempt = state[mode];
       if (!attempt || attempt.submitted) return state;
-      const { rule } = exams[mode];
       const questions = questionsFor(mode, attempt);
+      const rule = examRule(exams[mode], questions);
       const { score } = scoreAttempt(questions, attempt.answers, rule);
       const scoring = rule.cancelOnWrongPair ? 'pares-de-erros' : 'acertos';
       const entry: Progress['history'][number] = { date, score, exam: true, scoring, mode };

@@ -4,7 +4,7 @@ Caderno local de estudo em Next.js para a 3ª VA. O plano distribui 16 aulas em 
 
 A Revisão 3ª V.A. reúne as 20 questões da prova de 02/12/2026, com os gráficos e as saídas do RStudio. Cada questão tem correção comentada individual, e as respostas ficam salvas neste navegador. O arquivo autônomo está em `public/revisao-3va.html`.
 
-O Simulado Final sorteia 10 questões de um banco de 40 itens inéditos, no estilo da 3ª V.A., com gráficos e saídas ilustrativas. Cada tentativa combina três questões diretas, quatro aplicadas e três desafios. A rotação cobre todo o banco em quatro tentativas, sem repetir questões da prova anterior nem na transição para um novo ciclo. A ordem e as alternativas são embaralhadas, e o cartão e a rotação ficam salvos neste navegador. Cada acerto vale 1 ponto, cada par de erros anula um acerto e a nota mínima é zero. Um erro sem par e respostas em branco valem zero. Questões de múltipla marcação exigem o conjunto completo. O gabarito comentado aparece após a entrega.
+O Simulado Final sorteia 20 questões de um banco de 80 itens inéditos, no estilo da 3ª V.A. corrigida de 02/12/2026, com gráficos e saídas ilustrativas. A rotação cobre o banco em quatro tentativas e evita repetir a prova anterior na transição entre ciclos. A ordem e as alternativas são embaralhadas, e o cartão e a rotação ficam salvos no navegador. Cada acerto vale 0,50 ponto e cada par de erros anula um acerto. A nota mínima é zero. Um erro sem par e respostas em branco valem zero. Questões de múltipla marcação exigem o conjunto completo. O gabarito comentado aparece após a entrega.
 
 ## Iniciar
 
@@ -14,7 +14,7 @@ O progresso, os exercícios e o cartão da prova ficam salvos no navegador. Os m
 
 ## Verificar e atualizar
 
-Execute `npm test` e `npm run build`. As fontes das aulas ficam em `data/fontes-aulas` e são integradas por `python integrar_aulas.py`. A seleção de treino fica em `app/curriculum.ts`. O banco em rotação do Simulado Final fica em `app/final-rotation-bank.ts`.
+Execute `npm test` e `npm run build`. As fontes das aulas ficam em `data/fontes-aulas` e são integradas por `python integrar_aulas.py`. A seleção de treino fica em `app/curriculum.ts`. O banco em rotação do Simulado Final fica em `app/final-practice-bank.ts`.
 
 As notas e observações por aula estão em [AVALIACAO_DAS_AULAS.md](AVALIACAO_DAS_AULAS.md).
 
