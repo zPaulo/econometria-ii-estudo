@@ -19,9 +19,9 @@ export const exams = {
   final: {
     route: 'simulado-final',
     title: 'Simulado Final',
-    description: 'São 10 questões conceituais dos sete módulos, incluindo duas de leitura de gráficos. Cada nova prova sorteia questões diferentes das da tentativa anterior.',
+    description: 'São 10 questões de um banco inédito de 40, inspirado na 3ª V.A. Cada prova combina 3 questões diretas, 4 aplicadas e 3 desafios. A rotação só repete questões após passar pelo banco inteiro.',
     questions: finalQuestions,
-    version: 1,
+    version: 2,
     rule: { pointsPerCorrect: 1, cancelOnWrongPair: true },
   },
 } as const;

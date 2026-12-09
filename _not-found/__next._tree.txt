@@ -1,4 +1,4 @@
-:HL["/econometria-ii-estudo/_next/static/chunks/1k8294o_z3kff.css","style"]
+:HL["/econometria-ii-estudo/_next/static/chunks/2sjr39lujuc33.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"RlAjbmjOWJhwSx5IwjorN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"106MEyX2ACPxArCGmTj8V","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

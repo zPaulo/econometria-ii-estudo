@@ -1,18 +1,34 @@
 import type { Question } from './question';
 
-export function drawFinal(bank: readonly Question[], previousIds: readonly string[]): Question[] {
+type RotationGroup = { questions: readonly Question[] };
+
+export function drawFinal(groups: readonly RotationGroup[], usedIds: readonly string[], previousIds: readonly string[]) {
+  const used = new Set(usedIds);
   const previous = new Set(previousIds);
-  const byLesson = new Map<string, Question[]>();
-  for (const question of bank) {
-    if (previous.has(question.id)) continue;
-    const pool = byLesson.get(question.lesson) ?? [];
-    pool.push(question);
-    byLesson.set(question.lesson, pool);
-  }
-  const questions = Array.from(byLesson.values(), pool => pool[Math.floor(Math.random() * pool.length)]);
+  const newCycle = groups.some(group => group.questions.every(question => used.has(question.id)));
+  const questions = groups.map(group => {
+    const available = group.questions.filter(question =>
+      newCycle ? !previous.has(question.id) : !used.has(question.id));
+    return available[Math.floor(Math.random() * available.length)];
+  });
   for (let i = questions.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [questions[i], questions[j]] = [questions[j], questions[i]];
+  }
+  return { questions, usedIds: [...(newCycle ? [] : used), ...questions.map(question => question.id)] };
+}
+
+export function restoreRotation(groups: readonly RotationGroup[], ids: readonly string[]): Question[] | undefined {
+  if (!Array.isArray(ids) || ids.length !== groups.length) return;
+  const byId = new Map(groups.flatMap((group, index) =>
+    group.questions.map(question => [question.id, { question, index }] as const)));
+  const usedGroups = new Set<number>();
+  const questions: Question[] = [];
+  for (const id of ids) {
+    const match = byId.get(id);
+    if (!match || usedGroups.has(match.index)) return;
+    usedGroups.add(match.index);
+    questions.push(match.question);
   }
   return questions;
 }

@@ -11,11 +11,13 @@ import { isReferenceSection, TheoryChapter } from './theory-notes';
 import { ConceptReview } from './concept-review';
 import { exams, review3VA } from './exams';
 import type { ExamConfig, ExamMode } from './exams';
-import { scoreAttempt } from './exam-score';
+import { isCorrect, scoreAttempt } from './exam-score';
+import type { ExamAnswer } from './exam-score';
 import { finalQuestionBank } from './final-questions';
-import { drawFinal, restoreFinal } from './final-selection';
+import { drawFinal, restoreFinal, restoreRotation } from './final-selection';
+import { rotationGroups } from './final-rotation-bank';
 
-type Attempt = { order: number[][]; answers: Record<number, number>; submitted: boolean; questionIds?: string[] };
+type Attempt = { order: number[][]; answers: Partial<Record<number, ExamAnswer>>; submitted: boolean; questionIds?: string[] };
 type Progress = {
   completed: string[];
   notes: string;
@@ -23,27 +25,44 @@ type Progress = {
   practice: Record<string, { choice: number; checked: boolean }>;
   exam?: Attempt;
   final?: Attempt;
+  finalUsedIds?: string[];
 };
 const empty: Progress = { completed: [], notes: '', history: [], practice: {} };
 const storageKey = 'econometria-site-v1';
 const format = (value: number) => value.toFixed(2).replace('.', ',');
 const showReferenceMaterials = process.env.NEXT_PUBLIC_SHOW_REFERENCE_MATERIALS === 'true';
 
-function readAttempt(attempt: Attempt | undefined, questionCount: number): Attempt | undefined {
-  if (!attempt || !Array.isArray(attempt.order) || attempt.order.length !== questionCount ||
-    !attempt.order.every(row => Array.isArray(row) && row.length === 4 &&
-      new Set(row).size === 4 && row.every(i => Number.isInteger(i) && i >= 0 && i < 4)) ||
+function validChoice(value: unknown, count: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < count;
+}
+
+function readAttempt(attempt: Attempt | undefined, questions: readonly Question[]): Attempt | undefined {
+  if (!attempt || !Array.isArray(attempt.order) || attempt.order.length !== questions.length ||
+    !attempt.order.every((row, i) => Array.isArray(row) && row.length === questions[i].alternativas.length &&
+      new Set(row).size === row.length && row.every(choice => validChoice(choice, row.length))) ||
     !attempt.answers || typeof attempt.answers !== 'object' || typeof attempt.submitted !== 'boolean') return;
 
-  const answers = Object.fromEntries(Object.entries(attempt.answers).filter(([i, j]) =>
-    Number.isInteger(+i) && +i >= 0 && +i < questionCount && Number.isInteger(j) && j >= 0 && j < 4));
+  const answers = Object.fromEntries(Object.entries(attempt.answers).filter(([i, answer]) => {
+    if (!validChoice(Number(i), questions.length)) return false;
+    const question = questions[Number(i)];
+    const count = question.alternativas.length;
+    if (question.response?.kind === 'multiple') {
+      return Array.isArray(answer) && answer.length > 0 && new Set(answer).size === answer.length &&
+        answer.every(choice => validChoice(choice, count));
+    }
+    if (question.response?.kind === 'code') return typeof answer === 'string' && answer.trim().length > 0 && answer.length <= 24;
+    return validChoice(answer, count);
+  }));
   return { ...attempt, answers };
 }
 
+function savedFinalQuestions(ids?: string[]) {
+  return ids === undefined ? exams.final.questions :
+    restoreRotation(rotationGroups, ids) ?? restoreFinal(finalQuestionBank, ids, exams.final.questions);
+}
+
 function questionsFor(mode: ExamMode, attempt?: Attempt): readonly Question[] {
-  if (mode === 'final' && attempt?.questionIds) {
-    return restoreFinal(finalQuestionBank, attempt.questionIds, exams.final.questions) ?? exams.final.questions;
-  }
+  if (mode === 'final') return savedFinalQuestions(attempt?.questionIds) ?? exams.final.questions;
   return exams[mode].questions;
 }
 
@@ -52,27 +71,36 @@ function readProgress(raw: unknown): Progress {
   const value = raw as Partial<Progress> & { examVersion?: number; finalVersion?: number };
   if (!Array.isArray(value.completed) || typeof value.notes !== 'string' || !Array.isArray(value.history)) throw new Error('Backup inválido');
   const history = value.history.filter(item => typeof item?.date === 'string' && Number.isFinite(item.score)).slice(0, 30);
-  const final = value.finalVersion === exams.final.version ? readAttempt(value.final, exams.final.questions.length) : undefined;
-  const validFinal = final?.questionIds === undefined || restoreFinal(finalQuestionBank, final.questionIds, exams.final.questions);
+  const savedQuestions = savedFinalQuestions(value.final?.questionIds);
+  const final = savedQuestions && (value.finalVersion === 1 || value.finalVersion === exams.final.version)
+    ? readAttempt(value.final, savedQuestions) : undefined;
+  const rotationIds = new Set(rotationGroups.flatMap(group => group.questions.map(question => question.id)));
+  const finalUsedIds = [...new Set([
+    ...(Array.isArray(value.finalUsedIds) ? value.finalUsedIds : []), ...(final?.questionIds ?? []),
+  ].filter(id => rotationIds.has(id)))];
   return {
     completed: [...new Set(value.completed.filter(id => titles.has(id)))],
     notes: value.notes,
     history,
     practice: value.practice && typeof value.practice === 'object' && !Array.isArray(value.practice) ? value.practice : {},
-    exam: value.examVersion === exams.exam.version ? readAttempt(value.exam, exams.exam.questions.length) : undefined,
-    final: validFinal ? final : undefined,
+    exam: value.examVersion === exams.exam.version ? readAttempt(value.exam, exams.exam.questions) : undefined,
+    final,
+    finalUsedIds,
   };
 }
 
-function Options({ question, choice, onChoose, checked, order = [0, 1, 2, 3], name }: {
-  question: Question; choice?: number; onChoose: (index: number) => void; checked: boolean; order?: number[]; name: string;
+function Options({ question, choice, onChoose, checked, order = question.alternativas.map((_, i) => i), name }: {
+  question: Question; choice?: ExamAnswer; onChoose: (index: number) => void; checked: boolean; order?: number[]; name: string;
 }) {
+  const multiple = question.response?.kind === 'multiple' ? question.response : undefined;
   return <fieldset className="answer-options" aria-label="Alternativas">
+    {multiple && <legend>Marque todas as alternativas corretas. A questão vale pelo conjunto completo.</legend>}
     {order.map((index, position) => {
-      const picked = index === choice;
-      const status = checked && index === question.correta ? 'correct' : checked && picked ? 'incorrect' : picked ? 'selected' : '';
+      const picked = Array.isArray(choice) ? choice.includes(index) : index === choice;
+      const correct = multiple ? multiple.correct.includes(index) : index === question.correta;
+      const status = checked && correct ? 'correct' : checked && picked ? 'incorrect' : picked ? 'selected' : '';
       return <label key={index} className={status}>
-        <input type="radio" name={name} checked={picked} disabled={checked} onChange={() => onChoose(index)} />
+        <input type={multiple ? 'checkbox' : 'radio'} name={name} checked={picked} disabled={checked} onChange={() => onChoose(index)} />
         <span className="choice-letter" aria-hidden>{String.fromCharCode(65 + position)}</span>
         <span><StudyText text={question.alternativas[index]} /></span>
         {status === 'correct' && <strong className="option-status">Correta</strong>}
@@ -80,6 +108,16 @@ function Options({ question, choice, onChoose, checked, order = [0, 1, 2, 3], na
       </label>;
     })}
   </fieldset>;
+}
+
+function ExamOutput({ output }: { output: NonNullable<Question['output']> }) {
+  return <div className="table-scroll exam-output"><table>
+    <caption>{output.title}</caption>
+    <thead><tr>{output.headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
+    <tbody>{output.rows.map(row => <tr key={row[0]}>
+      <th scope="row">{row[0]}</th>{row.slice(1).map((value, i) => <td key={i}>{value}</td>)}
+    </tr>)}</tbody>
+  </table></div>;
 }
 
 type SavePractice = (id: string, answer?: Progress['practice'][string]) => void;
@@ -135,7 +173,7 @@ function ExamReview({ questions, wrongQuestions }: { questions: readonly Questio
 }
 
 function Exam({ config, questions, attempt, ready, start, update, submit, openLesson }: {
-  config: ExamConfig; questions: readonly Question[]; attempt?: Attempt; ready: boolean; start: () => void; update: (index: number, choice?: number) => void;
+  config: ExamConfig; questions: readonly Question[]; attempt?: Attempt; ready: boolean; start: () => void; update: (index: number, choice?: ExamAnswer) => void;
   submit: () => void; openLesson: (id: string) => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -180,6 +218,8 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
     <button className="button" disabled={!ready} onClick={restart}>Iniciar prova</button>
   </section>;
   const q = questions[index];
+  const choice = attempt.answers[index];
+  const multipleChoice = Array.isArray(choice) ? choice : [];
   return <div className="exam-room">
     <header className="exam-header">
       <div><p>Econometria II · Avaliação</p><h1>{title}</h1></div>
@@ -214,7 +254,18 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
         <p className="question-meta">Questão {index + 1} de {questions.length}<span>{format(rule.pointsPerCorrect)} ponto</span></p>
         <h2><StudyText text={q.pergunta} /></h2>
         {q.figure && <Figure id={q.figure} exam />}
-        <Options question={q} choice={attempt.answers[index]} checked={attempt.submitted} order={attempt.order[index]} name="exam-choice" onChoose={choice => update(index, choice)} />
+        {q.output && <ExamOutput output={q.output} />}
+        {q.response?.kind === 'code' ? <label className="exam-code-answer">
+          Código do modelo
+          <input type="text" autoComplete="off" maxLength={24} disabled={submitted}
+            value={typeof choice === 'string' ? choice : ''} onChange={event => {
+              update(index, event.target.value.trim() ? event.target.value : undefined);
+            }} />
+        </label> : <Options question={q} choice={choice} checked={submitted} order={attempt.order[index]} name="exam-choice" onChoose={option => {
+          if (q.response?.kind !== 'multiple') return update(index, option);
+          const next = multipleChoice.includes(option) ? multipleChoice.filter(value => value !== option) : [...multipleChoice, option];
+          update(index, next.length ? next : undefined);
+        }} />}
         {!attempt.submitted && (rule.cancelOnWrongPair || attempt.answers[index] !== undefined) && <button className="text-action" onClick={() => {
           update(index);
           if (!rule.cancelOnWrongPair) return;
@@ -222,7 +273,8 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
           else setConfirming(true);
         }}>Deixar em branco</button>}
         {attempt.submitted && <div className="answer-feedback" role="status">
-          <strong>{attempt.answers[index] === undefined ? 'Em branco' : attempt.answers[index] === q.correta ? 'Você acertou' : 'Resposta incorreta'}</strong>
+          <strong>{choice === undefined ? 'Em branco' : isCorrect(q, choice) ? 'Você acertou' : 'Resposta incorreta'}</strong>
+          {q.response?.kind === 'code' && <p>Resposta esperada: <strong>{q.response.correct}</strong></p>}
           <p><StudyText text={q.explicacao} /></p><small>{q.fonte}</small>
           <p><button className="text-action" onClick={() => openLesson(q.lesson)}>Revisar {titles.get(q.lesson)}</button></p>
         </div>}
@@ -238,9 +290,10 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
         {attempt.submitted && <label className="review-filter"><input type="checkbox" checked={filter} onChange={e => setFilter(e.target.checked)} /> Apenas erros e brancas</label>}
         <div className="answer-grid">{questions.map((question, i) => {
           const choice = attempt.answers[i];
-          const status = choice === undefined ? 'Em branco' : !attempt.submitted ? 'Respondida' : choice === question.correta ? 'Correta' : 'Incorreta';
-          if (filter && attempt.submitted && choice === question.correta) return null;
-          return <button key={question.id} type="button" aria-label={`Questão ${i + 1}. ${status}`} aria-current={i === index ? 'step' : undefined} className={choice === undefined ? '' : !attempt.submitted ? 'filled' : choice === question.correta ? 'correct' : 'incorrect'} onClick={() => select(i)}>{i + 1}</button>;
+          const correct = isCorrect(question, choice);
+          const status = choice === undefined ? 'Em branco' : !attempt.submitted ? 'Respondida' : correct ? 'Correta' : 'Incorreta';
+          if (filter && attempt.submitted && correct) return null;
+          return <button key={question.id} type="button" aria-label={`Questão ${i + 1}. ${status}`} aria-current={i === index ? 'step' : undefined} className={choice === undefined ? '' : !attempt.submitted ? 'filled' : correct ? 'correct' : 'incorrect'} onClick={() => select(i)}>{i + 1}</button>;
         })}</div>
         {!attempt.submitted && <button className="button wide" onClick={() => setConfirming(true)}>Entregar prova</button>}
       </aside>
@@ -391,12 +444,14 @@ export default function StudyApp() {
   const openLesson = (id: string) => go('aula-' + id);
   function start(mode: ExamMode) {
     const previous = progress[mode] ? questionsFor(mode, progress[mode]).map(question => question.id) : [];
-    const questions = mode === 'final' ? drawFinal(finalQuestionBank, previous) : exams.exam.questions;
+    const draw = mode === 'final' ? drawFinal(rotationGroups, progress.finalUsedIds ?? [], previous) : undefined;
+    const questions = draw?.questions ?? exams.exam.questions;
     const order = questions.map(shuffleOptions);
     const questionIds = mode === 'final' ? questions.map(question => question.id) : undefined;
-    setProgress(state => ({ ...state, [mode]: { order, answers: {}, submitted: false, questionIds } }));
+    setProgress(state => ({ ...state, [mode]: { order, answers: {}, submitted: false, questionIds },
+      finalUsedIds: draw?.usedIds ?? state.finalUsedIds }));
   }
-  function update(mode: ExamMode, index: number, choice?: number) {
+  function update(mode: ExamMode, index: number, choice?: ExamAnswer) {
     setProgress(state => {
       const attempt = state[mode];
       if (!attempt || attempt.submitted) return state;

@@ -142,6 +142,32 @@ const examFigures: Record<string, Illustration> = {
   'diagnosticos-residuos': { ...illustrations['diagnosticos-residuos'], series: [{
     label: 'FAC residual, n = 100', values: [.05, -.08, -.26, .04, .08, -.12, .1, .03, -.06, .1, -.04, .03],
   }] },
+  'rotation-decomp-a': { ...illustrations['fund-decomposicao'], title: 'Série trimestral · cenário A',
+    series: [
+      { label: 'Observada', values: [42, 51, 60, 53, 54, 63, 71, 64] },
+      { label: 'Ajustada', values: [46, 49, 53, 58, 58, 61, 64, 69] },
+      { label: 'Tendência', values: [44, 48, 52, 56, 60, 62, 66, 68] },
+    ],
+  },
+  'rotation-decomp-b': { ...illustrations['fund-decomposicao'], title: 'Série trimestral · cenário B',
+    series: [
+      { label: 'Observada', values: [52, 59, 68, 61, 64, 74, 81, 75] },
+      { label: 'Ajustada', values: [56, 58, 60, 66, 68, 73, 73, 80] },
+      { label: 'Tendência', values: [55, 59, 63, 66, 69, 72, 76, 79] },
+    ],
+  },
+  'rotation-sarima-a': { ...illustrations.sarima, title: 'FAC residual · dados trimestrais',
+    series: [{ label: 'FAC simulada', values: [.09, -.05, .07, .59, .14, -.03, -.05, .43, .08, -.01, .09, .32] }],
+  },
+  'rotation-sarima-b': { ...illustrations.sarima, title: 'FAC residual · dados mensais',
+    series: [{ label: 'FAC simulada', values: range(24, i => i === 11 ? .53 : i === 23 ? .39 : .12 * Math.cos(i * 1.4)) }],
+  },
+  'rotation-sarima-c': { ...illustrations.sarima, title: 'FAC residual · dados trimestrais',
+    series: [{ label: 'FAC simulada', values: [.45, .12, .02, -.04, .08, .03, -.1, -.02, .01, -.07, -.09, .06] }],
+  },
+  'rotation-sarima-d': { ...illustrations.sarima, title: 'FAC residual · dados mensais',
+    series: [{ label: 'FAC simulada', values: range(24, i => i === 11 ? -.49 : .1 * Math.sin(i * 1.6)) }],
+  },
 };
 const practiceFigures: Record<string, Illustration> = {
   'practice-sarima': { ...illustrations.sarima, title: 'FAC da série trimestral', series: [{
@@ -198,7 +224,9 @@ export function Figure({ id, exam = false }: { id: string; exam?: boolean }) {
       ctx.textAlign = 'center';
       const tick = width < 480 ? Math.ceil(count / 7) : Math.ceil(count / 13);
       for (let i = 0; i < count; i++) {
-        if (id === 'sarima' ? [0, 5, 11, 17, 23].includes(i) : id === 'practice-sarima' ? [0, 3, 7, 11].includes(i) : i % tick === 0) {
+        const seasonalMonthly = ['sarima', 'rotation-sarima-b', 'rotation-sarima-d'].includes(id);
+        const seasonalQuarterly = ['practice-sarima', 'rotation-sarima-a', 'rotation-sarima-c'].includes(id);
+        if (seasonalMonthly ? [0, 5, 11, 17, 23].includes(i) : seasonalQuarterly ? [0, 3, 7, 11].includes(i) : i % tick === 0) {
           ctx.fillText(String(i + (figure.xStart ?? 1)), x(i), bottom + 19);
         }
       }

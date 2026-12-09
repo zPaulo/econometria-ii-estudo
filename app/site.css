@@ -78,6 +78,11 @@ body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.6 system-ui,
 .answer-options label.correct{background:#e9f6ed;border-color:#84b493}
 .answer-options label.incorrect{background:#fbede7;border-color:#d9a895}
 .answer-options input{accent-color:var(--accent);margin:7px 0 0;flex:none}
+.answer-options legend{font-size:.9rem;color:var(--muted);margin-bottom:.55rem}
+.exam-code-answer{display:grid;justify-items:start;gap:6px;margin:14px 0;color:var(--muted);font-weight:650}
+.exam-code-answer input{font:inherit;color:var(--ink);border:1px solid #acc6ba;border-radius:7px;background:var(--paper);padding:9px 11px;width:12rem;max-width:100%}
+.exam-output{margin:14px 0}
+.exam-output caption{text-align:left;color:var(--muted);font-weight:700;padding:0 0 7px}
 .choice-letter{font-weight:750;color:var(--accent)}
 .option-status{font-size:13px;margin-left:auto;color:var(--muted)}
 .answer-feedback{background:#edf5f0;border-left:4px solid #5d977d;border-radius:5px;padding:12px 15px;margin:10px 0}
