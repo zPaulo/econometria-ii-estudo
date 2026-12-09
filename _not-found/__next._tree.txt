@@ -1,4 +1,4 @@
 :HL["/econometria-ii-estudo/_next/static/chunks/2sjr39lujuc33.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"3Br0DGdlAu9LBuXp5BRZm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"h3qESzNiFeYyc8mkKo8Nr","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

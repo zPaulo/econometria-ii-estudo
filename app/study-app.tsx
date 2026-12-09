@@ -183,17 +183,21 @@ function ExamReview({ questions, wrongQuestions }: { questions: readonly Questio
   </section>;
 }
 
-function Exam({ config, questions, attempt, ready, start, update, submit, openLesson }: {
+function Exam({ config, questions: savedQuestions, attempt: savedAttempt, ready, start, update, submit, openLesson }: {
   config: ExamConfig; questions: readonly Question[]; attempt?: Attempt; ready: boolean; start: () => void; update: (index: number, choice?: ExamAnswer) => void;
   submit: () => void; openLesson: (id: string) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [filter, setFilter] = useState(false);
+  const [showPreviousFinal, setShowPreviousFinal] = useState(false);
   const focusResult = useRef(false);
   const { title } = config;
+  const legacyFinal = config.route === exams.final.route && savedQuestions.length !== config.questions.length;
+  const showNewFinal = legacyFinal && !showPreviousFinal;
+  const questions = showNewFinal ? config.questions : savedQuestions;
+  const attempt = showNewFinal ? undefined : savedAttempt;
   const rule = examRule(config, questions);
-  const legacyFinal = rule.cancelOnWrongPair && questions.length !== config.questions.length;
   const maxScore = questions.length * rule.pointsPerCorrect;
   const submitted = attempt?.submitted === true;
   const result = scoreAttempt(questions, attempt?.answers ?? {}, rule);
@@ -208,7 +212,15 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
     setIndex(position);
     requestAnimationFrame(() => document.querySelector<HTMLElement>('#exam-question')?.focus());
   };
-  const restart = () => { setIndex(0); setConfirming(false); setFilter(false); start(); };
+  const restart = () => {
+    if (legacyFinal && !savedAttempt?.submitted &&
+      !window.confirm('Começar a prova de 20 questões e substituir a tentativa anterior em andamento?')) return;
+    setIndex(0);
+    setConfirming(false);
+    setFilter(false);
+    setShowPreviousFinal(false);
+    start();
+  };
   const confirmSubmission = () => {
     focusResult.current = true;
     setConfirming(false);
@@ -229,6 +241,11 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
     {rule.cancelOnWrongPair && <p>Cada par de erros desconta {format(rule.pointsPerCorrect)} ponto. Um erro sem par e as questões em branco valem zero. A nota mínima é zero.</p>}
     <p>A nota máxima é {maxScore}. Você pode deixar questões em branco. Seu cartão é salvo neste navegador.</p>
     <button className="button" disabled={!ready} onClick={restart}>Iniciar prova</button>
+    {showNewFinal && <p>
+      <button className="text-action" onClick={() => setShowPreviousFinal(true)}>
+        {savedAttempt?.submitted ? 'Ver' : 'Retomar'} tentativa anterior de {savedQuestions.length} questões
+      </button>
+    </p>}
   </section>;
   const q = questions[index];
   const choice = attempt.answers[index];
@@ -240,9 +257,7 @@ function Exam({ config, questions, attempt, ready, start, update, submit, openLe
     </header>
     {legacyFinal && <p className="exam-legacy">
       Esta tentativa anterior tem {questions.length} questões e vale {format(rule.pointsPerCorrect)} por acerto.{' '}
-      {!submitted && <button className="text-action" onClick={() => {
-        if (window.confirm('Começar a prova de 20 questões e substituir esta tentativa em andamento?')) restart();
-      }}>Iniciar prova de 20 questões</button>}
+      {!submitted && <button className="text-action" onClick={restart}>Iniciar prova de 20 questões</button>}
     </p>}
     {submitted && <>
       <section className="exam-result" aria-labelledby="exam-result-title">
